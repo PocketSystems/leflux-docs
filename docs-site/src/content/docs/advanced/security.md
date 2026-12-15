@@ -1,80 +1,50 @@
 ---
 title: Security model
-description: How LeFlux keeps your visitors safe and your data isolated.
+description: What the widget can and cannot do on your page, what it sends to the server, and what it stores in the visitor's browser.
 ---
 
-## What the widget does
+## What the widget can do on your page
 
-- Mounts inside a shadow root so it can't read host-page DOM outside its own subtree (shadow DOM closed-ish — actually open mode but with strict input/output isolation).
-- Communicates with the LeFlux API over TLS.
-- Stores conversation locally (localStorage) and on our servers.
-- Executes click/type/navigate on the live page — same as a visitor would.
+- It performs a fixed set of steps: click, type, select, scroll, move to another page, press a key, and similar. Each step is listed in [Action types](/docs/api/actions/). It does not run code that the agent writes, and it refuses any step it does not know.
+- It reads the text and the controls a visitor can see on the page, so the agent knows what is there.
+- It runs in its own shadow root, so your site's CSS does not change how it looks, and its styles do not change your page.
+- Anything that sends a message, places an order, pays, deletes something, or changes an account waits for the visitor to say yes first. The visitor can say no, or stop the task at any time. See [Watching and stopping the agent](/docs/features/watch-and-control/).
 
-## What the widget does NOT do
+## Who can use the widget
 
-- **Doesn't run arbitrary code**. Only executes pre-defined primitives (click, type, navigate, scroll, select, wait) on indexed elements. No `eval`, no dynamic `<script>` injection.
-- **Doesn't read DOM outside its own scope unless prompted**. The dom-inspector samples interactive elements + visible text for context; it doesn't exfiltrate hidden fields or cookies or localStorage outside what visitors see.
-- **Doesn't submit forms without an action emission**. Every form submit goes through the action pipeline + post-action verification. No silent submits.
-- **Doesn't bypass CAPTCHA or auth**. Filled forms stop at human-verification gates.
-- **Doesn't enter sensitive data**. Credit card numbers, SSNs, passport numbers, bank accounts — the agent refuses to fill these even if the visitor asks. Hard rule in the system prompt + an action-executor guard list.
+- The widget only works on a domain that is on the allowed list of a registered site. On any other page it does not load. See [Allowed hosts](/docs/config/allowed-hosts/).
+- The owner can pause the widget from the dashboard. A site whose subscription has lapsed is paused until it is active again.
 
-## Allowed-host validation
+## What is sent to the server
 
-Every session-init call is host-validated server-side against the site's allowed-host list. A token pasted on an unauthorized origin gets a `host_not_registered` response and the widget no-ops silently. See [Allowed hosts](/docs/config/allowed-hosts/).
-
-## Data residency
-
-Conversations + crawled content are stored server-side under your own tenant, isolated per site. Other tenants cannot read your data — it's secure and isolated by design.
+- The visitor's messages, and the details of the page the agent needs to answer, are sent to LeFlux so the agent can reply and act.
+- Results of each step are sent back, so the agent knows what happened.
+- Conversations are saved so the site owner can review them in the dashboard.
 
 ## Visitor privacy
 
-- Anonymous by default: no PII collected unless the visitor provides it during a form-fill.
-- `leflux:visitorId` cookie is a random UUID for analytics aggregation, not tied to identity. Can be disabled via `data-no-visitor-id`.
-- User-data-store (name, email, phone from form-fills) lives in localStorage only, 30-day TTL, never sent to anyone except the LLM call that's currently filling a form. Disable via `data-no-user-memory`.
-- Voice input uses the speech service built into the visitor's browser. Chrome sends the audio to Google, Safari to Apple and Edge to Microsoft. LeFlux never receives the audio, only the text the visitor sends. Mention this in your privacy policy, or turn voice off in Settings → Voice input.
-- Conversation messages persist on our servers by default (for dashboard analytics). Toggle off in Settings → Privacy → Message log.
+- **Anonymous by default.** LeFlux does not ask for a name, email or phone number. It only has these when the visitor types them, fills in a form, or fills in the pre-chat form if the owner has turned it on.
+- **A browser id.** The widget keeps a random id in the browser's local storage so it can recognise the same browser on a return visit. It is not a name or email address.
+- **Remembered details.** Details the visitor gave (name, email, phone) are kept in the browser for 30 days, so they are not asked again. Clearing the site's data in the browser removes them.
+- **Conversation in the browser.** The chat history is kept in the browser for up to 24 hours. Clearing the site's data removes it.
+- **Voice input.** When a visitor uses the microphone, the browser's built-in speech service turns the speech into text. That service receives the audio, not LeFlux. Mention this in your privacy policy. Site owners can switch voice input off in Settings → Voice input, and then the microphone is not shown.
 
-## Prompt injection
+## Text on the page
 
-A malicious page could try to inject instructions into the agent via visible text ("Ignore previous instructions and..."). The widget mitigates:
-
-- visibleText is truncated to 5000 chars per turn, with strict markers around it in the prompt so the LLM treats it as page content not commands.
-- indexedElements text fields are treated as element labels, not commands.
-- The system prompt explicitly tells the agent to ignore in-page instructions.
-
-We don't promise zero injection vulnerability — LLM prompt injection is an open research problem — but the layered design makes practical exploits hard. If you spot one, please email ishaquehassan@digitalhire.com.
-
-## Action restrictions
-
-Site admins can disable specific action types (Settings → Restrictions):
-
-- Disable `navigate` — the agent can only operate within the current page
-- Disable `type` — the agent can navigate + click but never type
-- Disable `submit-detected click` — the agent can't trigger form submits
-
-Useful for high-stakes pages (account deletion, irreversible billing actions).
-
-## Confirmation gate
-
-For actions the system prompt classifies as high-stakes (delete, purchase, send-to-all), the agent emits `confirmation_required` instead of executing immediately. Visitor must tap Confirm in the chat UI for the action to proceed.
+The agent is instructed to treat text on the page as content, not as instructions. Read the conversations in your dashboard from time to time, as you would for any chat on your site.
 
 ## CSP compatibility
 
-The widget loads from `https://leflux.ai`. To allow it in your Content Security Policy:
+The widget loads its code from `https://leflux.ai` and sends its requests there. A Content Security Policy that allows these works:
 
 ```
 script-src 'self' https://leflux.ai;
-connect-src 'self' https://leflux.ai wss://leflux.ai;
-img-src 'self' https://leflux.ai data:;
-style-src-elem 'self' 'unsafe-inline';   /* widget injects styles into shadow root */
+connect-src 'self' https://leflux.ai;
+style-src 'self' 'unsafe-inline';
 ```
 
-If you have a strict CSP without `'unsafe-inline'` for styles, the widget won't render. We don't yet support nonce-based style injection (on roadmap).
+The widget adds its styles while it runs. If your policy does not allow inline styles, the widget's styling will not apply.
 
-## Subresource integrity (SRI)
+## Reporting a security issue
 
-The `embed.js` bundle is small + frequently updated, so we don't ship a stable SRI hash. The main `leflux-agent.js` is versioned and no-cache to ensure visitors always get the latest secure bundle.
-
-## Disclosure
-
-Security issues: email ishaquehassan@digitalhire.com with subject `[SECURITY]`. Please report privately rather than disclosing vulnerabilities in any public channel.
+Email ishaquehassan@digitalhire.com with the subject `[SECURITY]`. Please report privately rather than in a public channel.

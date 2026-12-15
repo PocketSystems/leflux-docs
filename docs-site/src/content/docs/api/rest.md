@@ -1,170 +1,124 @@
 ---
 title: REST endpoints
-description: Reference the LeFlux REST API endpoints, authentication requirements, request fields, and response examples for integrations.
+description: The HTTP endpoints the LeFlux widget uses, what they accept, what they return, and how errors look.
 ---
 
-Base URL: `https://leflux.ai/api`.
+The widget calls these endpoints on the LeFlux API. Base path: `/api`. All request and response bodies are JSON.
 
-All endpoints accept and return JSON. Requests are validated against your site's allowed-host list.
+These endpoints are used by the widget. Your own systems should use [webhooks](/docs/integrations/webhooks/) to receive conversations and leads.
+
+## How the server knows which site is calling
+
+The browser sends the page's `Origin` with every request. The server matches it against the allowed hosts of your registered site (see [Allowed hosts](/docs/config/allowed-hosts/)). There is no API key or secret for visitors, so there is nothing to put in the page.
+
+If the origin does not belong to a registered site, the request is refused. The widget then does not load on that page.
 
 ## POST /api/session/init
 
-Initialize a new visitor session. Called by `embed.js` on widget mount.
+Start a conversation. The widget calls this when it loads on a page.
 
-**Request**
+**Request body (fields the server reads)**
 
-```json
-{
-  "siteHost": "acme.com",
-  "pageUrl": "https://acme.com/pricing"
-}
-```
-
-Headers:
-
-- `Origin: https://acme.com` — the only auth signal. The server matches this against every site's allowed-host list. There is no API token, no header secret, no `Authorization` header for the public widget API. Browsers prevent JS from forging cross-origin `Origin`, which makes it a sufficient signal for site identity.
+| Field | Type | Notes |
+|---|---|---|
+| `websiteUrl` | string | The page the visitor is on. |
+| `visitor` | object | Optional. What the page already knows about the visitor, such as `name`, `email` or `phone`. |
+| `previousHistory` | array | Optional. Recent messages from this browser, so the agent keeps the thread. |
 
 **Response 200**
 
 ```json
 {
-  "sessionId": "uuid",
-  "wsUrl": "wss://leflux.ai",
+  "sessionId": "5b7c1f0e-7d2a-4f7e-9d3a-2c1b0a9e8f71",
   "siteConfig": {
     "layout": "floating",
-    "primaryColor": "#a855f7",
+    "primaryColor": "#F14E0A",
     "greeting": "Hi! How can I help?",
-    "position": "bottom-right",
-    "typography": { "headingFont": "...", "bodyFont": "...", "buttonRadius": "8px" },
-    "launcher": { "shape": "circle", "size": "md", "icon": "chat", "glow": true },
-    "nudge": { "enabled": false },
-    "quickChips": [{ "text": "Pricing", "payload": "Show pricing" }]
+    "welcomeStyle": "minimal",
+    "launcher": { "shape": "circle", "size": "md", "glow": true },
+    "nudge": null,
+    "preChat": null,
+    "voiceInput": true
   }
 }
 ```
 
-**Response 403 — host not registered**
-
-```json
-{
-  "error": "host_not_registered",
-  "message": "Host \"x\" is not registered with LeFlux...",
-  "host": "x",
-  "signupUrl": "https://leflux.ai/signup"
-}
-```
-
-Rate limit: 10 requests per minute per IP.
-
-## POST /api/chat
-
-Send a visitor message. Asynchronous — response is `{messageId, status:"processing"}` and the actual reply streams over the WebSocket.
-
-**Request**
-
-```json
-{
-  "sessionId": "uuid",
-  "message": "show me pricing",
-  "pageContext": {
-    "url": "https://acme.com/pricing",
-    "title": "Pricing — Acme",
-    "indexedElements": [
-      { "id": 1, "type": "button", "text": "Get started", "parent": "Hero" }
-    ],
-    "visibleText": "Choose a plan...",
-    "forms": [],
-    "previouslyFilledFields": []
-  }
-}
-```
-
-Limits: `message` ≤ 5000 chars. `indexedElements` truncated server-side to 50.
-
-**Response 200**
-
-```json
-{
-  "messageId": "msg-1779723850877",
-  "status": "processing"
-}
-```
-
-The actual LLM reply + actions arrive on the WebSocket as `message_chunk` / `message_done` / `action_plan` events.
-
-Rate limit: 30 requests per minute per session.
+`siteConfig` holds the settings from your dashboard. Fields you have not set are `null` or missing, and the widget uses its defaults. See [Config schema](/docs/api/config-schema/).
 
 ## GET /api/session/:id
 
-Restore an existing session. Used on widget re-mount (page reload, tab reopen).
+Check a saved conversation and read its settings again. The widget calls this when the page loads again and a session id is already saved in the browser.
 
 **Response 200**
 
 ```json
 {
-  "sessionId": "uuid",
-  "exists": true,
-  "host": "acme.com",
+  "sessionId": "5b7c1f0e-7d2a-4f7e-9d3a-2c1b0a9e8f71",
+  "createdAt": 1790000000000,
+  "lastActivity": 1790000600000,
   "messageCount": 7,
-  "siteConfig": {... same as session/init},
-  "history": [
-    { "role": "user",      "content": "show pricing" },
-    { "role": "assistant", "content": "Here are the plans..." }
-  ]
+  "siteConfig": { "layout": "floating" }
 }
 ```
 
-**Response 404** when the session was server-evicted (past 30min idle).
+**Response 404** when the session has expired or does not belong to this site.
+
+## GET /api/session/:id/messages
+
+Return saved messages newer than a time, so the widget can show replies that arrived while the visitor was away, such as a reply from your team by email.
+
+Query: `since` (milliseconds since epoch). Returns `{ "messages": [ { "id", "role", "text", "agentName", "channel", "ts" } ] }`.
 
 ## DELETE /api/session/:id
 
-Permanently delete a session. Used by visitors who want to clear their chat.
+End a conversation. Returns `{ "success": true }`, or 404 if the session is not found for this site.
 
-**Response 200** — `{ deleted: true }`.
+## POST /api/chat
 
-## GET /api/stats
+Send one visitor message.
 
-Server health + session stats. Public.
+**Request body**
 
-**Response**
+| Field | Type | Notes |
+|---|---|---|
+| `sessionId` | string (UUID) | The session from `session/init`. |
+| `message` | string | The visitor's text. At most 5000 characters. |
+| `context` | object | The current page: URL, title, visible text, and the elements the agent can use. |
+| `clientMsgId` | string | Optional. The same id on a retry means the message is not handled twice. |
+| `visitor` | object | Optional. Visitor details, as in `session/init`. |
+| `recentHistory` | array | Optional. Recent messages, used when the server has lost its copy. |
+
+The reply is not in this response. It arrives over the real-time channel (see [WebSocket protocol](/docs/api/websocket/)).
+
+**Response 200**
 
 ```json
-{
-  "uptimeSeconds": 12345,
-  "activeSessions": 47,
-  "messagesProcessed": 89234,
-  "version": "1.0.0"
-}
+{ "messageId": "msg-1790000000000", "status": "processing" }
 ```
+
+`status` tells you what happened to the message. Common values: `processing` (the agent will reply), `duplicate_ignored` (the same message was already received), `validated` (the answer to a form question was accepted), and `routing_handoff` (the message is being passed to a person on your team).
+
+## GET /api/welcome-suggestions
+
+Starter questions for the welcome screen, based on your site's content. Query: `websiteUrl`. Returns `{ "suggestedWelcomePrompts": [ "..." ] }`.
 
 ## GET /health
 
-Bare health check. Returns `{ status: "ok", timestamp: "..." }`. Used for uptime monitoring and deployment verification.
+Returns `{ "status": "ok", "timestamp": "..." }`. Use it for uptime checks.
 
 ## Errors
 
-All errors follow a single shape:
+Errors are JSON. Most have an `error` code. Many also have a `message` you can show to the visitor.
 
-```json
-{
-  "error": "machine_readable_code",
-  "message": "human readable explanation",
-  "details": { ... optional context ... }
-}
-```
-
-Common codes:
-
-| Code                      | HTTP | When                                                  |
-|---------------------------|------|--------------------------------------------------------|
-| `host_not_registered`     | 403  | Visitor's host not in allowed-host list.              |
-| `session_not_found`       | 404  | Session expired or never existed.                     |
-| `rate_limit_exceeded`     | 429  | Too many requests; back off.                          |
-| `invalid_message`         | 400  | Validation failure (message too long, missing fields).|
-| `internal_error`          | 500  | Unexpected server fault. Logged + investigated.       |
-
-## Auth
-
-Public endpoints (`session/init`, `chat`, `health`, `stats`) authenticate exclusively via the request `Origin` header against the allowed-host list. No token, no API key, no `Authorization` header required.
-
-Dashboard endpoints (`/api/admin/*`) require an authenticated session token in the `Authorization: Bearer <jwt>` header. These endpoints manage tenant configuration and require a valid login.
+| Status | `error` | When |
+|---|---|---|
+| 400 | (varies) | A required field is missing or has the wrong format. |
+| 402 | `site_paused_billing` | The site is paused until its subscription is active again. |
+| 403 | `host_not_registered` | The page's domain is not on any registered site. The body includes a `signupUrl`. |
+| 403 | `site_paused` | The owner has paused the widget. |
+| 404 | (varies) | The session has expired, or it does not belong to this site. |
+| 409 | `domain_unverified` | More than one account has added this domain, and the owner has not verified it yet. |
+| 429 | `rate_limited` | The visitor is sending messages too quickly. Wait and try again. |
+| 429 | (varies) | A message limit has been reached for this visitor or this site for now. |
+| 451 | `content_policy` | The site cannot use LeFlux under the content policy. |
+| 500 | (varies) | Something went wrong on our side. |

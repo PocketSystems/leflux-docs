@@ -1,87 +1,52 @@
 ---
 title: Launcher button
-description: Shape, size, icon, position offset, glow.
+description: The chat button's shape, size, corner, distance from the edge, icon, glow, and the options to hide it or open the chat on load.
 ---
 
-The launcher is the button visitors tap to open the chat. Configure it in **Settings → Launcher** in the dashboard.
+The launcher is the button visitors tap to open the chat. Set it in **Settings → Launcher**. Changes show up in the preview as you make them, and reach visitors on their next page load.
 
-## Hide launcher
+## Shape
 
-The very first toggle in the picker. Turn ON when you want to **mount the chat but not show the floating button** — useful when your site has its own "Need help?" CTA and you want THAT to be the entry point. The widget still mounts and connects in the background; only the FAB is invisible.
+| Option | Look |
+|---|---|
+| **Sharp** | A square with sharp corners. |
+| **Rounded** | A square with rounded corners. |
+| **Circle** | A circle. This is the default. |
 
-Open the chat from your own UI:
+## Size
+
+| Option | Size |
+|---|---|
+| **Small** | 52 px |
+| **Medium** | 60 px. This is the default. |
+| **Large** | 72 px |
+
+## Corner and distance from the edge
+
+Choose the corner the launcher sits in. The default is the bottom right.
+
+Use the X and Y distance to move it away from the edge. The default is 24 px on each side. This helps when your site has its own fixed elements, such as a cookie banner or a sticky bar, near the corner.
+
+## Icon
+
+Pick an icon from the icon library in the dashboard. The default is a chat bubble.
+
+## Glow
+
+The launcher has a soft pulsing glow by default. Turn it off for a plainer look.
+
+## Hide the button
+
+Turn on **Hide the button entirely** to remove the launcher. The chat still loads in the background. Use this when your site has its own "Need help?" button, and open the chat from there:
 
 ```js
-document.querySelector('.your-help-button').addEventListener('click', () => {
+document.querySelector('#help-button').addEventListener('click', () => {
   window.LeFlux.open();
 });
 ```
 
-See the [Programmatic API](/docs/advanced/programmatic-api/) reference for the full surface.
+To hide the button on one page only, call `window.LeFlux.showLauncher(false)` after the `leflux:ready` event. This does not change the setting in the dashboard, so a page reload shows the saved setting again. See the [JavaScript API](/docs/advanced/programmatic-api/).
 
-The hidden setting persists per-site. For a one-off per-page override (e.g. hide the launcher only on `/checkout`) call `window.LeFlux.showLauncher(false)` after the `leflux:ready` event — it flips the FAB visibility without changing the saved dashboard setting.
+## Open the chat on page load
 
-## Shape
-
-| Option       | Preview behavior                                                      |
-|--------------|-----------------------------------------------------------------------|
-| Circle       | Default. Perfect circle, primary-color fill, soft halo.               |
-| Squircle     | Rounded square with iOS-style corner curve (~30% radius).             |
-| Pill         | Horizontal pill, room for an icon AND a short label.                  |
-
-## Size
-
-| Option | Pixels       | When to pick                              |
-|--------|--------------|-------------------------------------------|
-| Small  | 44 × 44      | Minimal footprint, dense layouts.         |
-| Medium | 56 × 56      | Default. Standard chat-button size.       |
-| Large  | 64 × 64      | High-engagement landing pages.            |
-
-## Icon
-
-Pick the SVG that ships on the launcher. Built-in options:
-
-- **Chat bubble** (default)
-- **Sparkle** — implies AI / magic
-- **Question mark** — implies help / support
-- **Lightning** — implies fast / instant
-- **Cursor pointer** — implies interactive guide
-
-Custom SVGs aren't supported from the dashboard yet — they're on the roadmap. If you need a custom icon today, see [Custom themes](/docs/advanced/themes/).
-
-## Position
-
-The launcher's corner. Same options as the global position setting (`bottom-right` / `bottom-left` / `top-right` / `top-left`). The launcher config inherits the global position by default; you can override per-launcher.
-
-## Offset
-
-Pixel padding from the chosen corner. Defaults `(24, 24)`. Useful when your site has its own bottom-fixed chrome (cookie banner, sticky CTA bar) that would visually collide with the launcher — bump the offset to clear it.
-
-## Glow
-
-Boolean toggle. When on, the launcher has a soft primary-color halo that pulses slowly to draw the eye. Default: on. Turn off for a minimal-aesthetic site.
-
-## Live preview
-
-The dashboard's launcher picker has a live mini-preview to the right of every option. Click around — no save needed until you're happy.
-
-## What gets sent to the widget
-
-The launcher config lands in the per-site config as:
-
-```json
-{
-  "launcher": {
-    "hidden": false,
-    "shape": "circle",
-    "size": "md",
-    "icon": "chat",
-    "position": "bottom-right",
-    "offsetX": 24,
-    "offsetY": 24,
-    "glow": true
-  }
-}
-```
-
-Override fields individually — anything you don't set inherits the widget defaults.
+Turn on **Open the chat on page load** to open the chat by itself when the page loads. If a visitor closes it, it stays closed for them on later pages.

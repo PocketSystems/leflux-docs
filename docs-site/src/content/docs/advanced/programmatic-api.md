@@ -1,116 +1,100 @@
 ---
 title: Programmatic API
-description: The small imperative surface exposed on window.LeFlux.
+description: The JavaScript API on window.LeFlux, the browser events the widget sends, and the script attributes you can set.
 ---
 
-The widget exposes a minimal global on `window.LeFlux` so you can drive it from your site's own JavaScript.
+The widget exposes a small API on `window.LeFlux`. Use it to open and close the chat from your own buttons, send messages, pass in what you already know about the visitor, and listen for what happens in the chat.
 
 ## Availability
 
-`window.LeFlux` is populated AFTER the widget mounts. Wait for the `leflux:ready` event before calling anything:
+`window.LeFlux` is set once the widget has loaded. Wait for the `leflux:ready` event before you call it:
 
 ```js
-window.addEventListener('leflux:ready', () => {
-  console.log('LeFlux ready', window.LeFlux);
+window.addEventListener('leflux:ready', (event) => {
+  console.log('LeFlux is ready', event.detail);
+  window.LeFlux.open();
 });
 ```
 
-If you reference `window.LeFlux` before mount it'll be undefined.
+Before that event, `window.LeFlux` may be undefined.
 
 ## Methods
 
-### `LeFlux.open()`
+### Showing and hiding the chat
 
-Opens the chat panel. No-op if already open.
+| Method | What it does |
+|---|---|
+| `LeFlux.open()` | Opens the chat panel. Does nothing if it is already open. |
+| `LeFlux.close()` | Closes the chat panel. |
+| `LeFlux.toggle()` | Opens the panel if it is closed, and closes it if it is open. |
+| `LeFlux.dock()` / `LeFlux.undock()` | Switches the chat between the floating panel and the docked side panel. |
+| `LeFlux.showLauncher(visible)` | Shows or hides the chat button on this page only. The dashboard setting is not changed, so a page reload brings back the saved setting. |
 
-```js
-window.LeFlux.open();
-```
-
-Useful for tying a custom button on your site to "open the chat" without using the launcher.
-
-### `LeFlux.close()`
-
-Closes the chat panel.
+Example: open the chat from your own "Need help?" button.
 
 ```js
-window.LeFlux.close();
-```
-
-### `LeFlux.toggle()`
-
-Toggles open/closed.
-
-### `LeFlux.send(text)`
-
-Sends a message AS THE VISITOR. Useful for deep-link CTAs ("Ask about pricing" buttons that pre-populate the chat).
-
-```js
-window.LeFlux.send('Show me the pricing plans');
-```
-
-Behaves identically to the visitor typing + pressing Enter. The agent processes it the same way.
-
-### `LeFlux.ask(question)`
-
-Like `send()` but explicitly framed as an ask — agent treats it as a question and prefers an inline answer over actions.
-
-### `LeFlux.setVisitorData({ name, email, phone, ...custom })`
-
-Pre-populate the visitor's data store so form-fills don't ask for fields you already know.
-
-```js
-window.LeFlux.setVisitorData({
-  name: 'Ahmed Khan',
-  email: 'ahmed@example.com'
+document.querySelector('#help-button').addEventListener('click', () => {
+  window.LeFlux.open();
 });
 ```
 
-Useful on authenticated pages — your app already knows the user, so pre-set the data to skip ask_user.
+### Talking to the chat
 
-Values persist in localStorage with the same 30-day TTL as visitor-entered data.
+| Method | What it does |
+|---|---|
+| `LeFlux.send(text)` | Sends `text` as if the visitor had typed it and pressed Enter. Empty text is ignored. |
+| `LeFlux.ask(text)` | The same as `send()`. |
+| `LeFlux.clearConversation()` | Clears the saved conversation in this browser and starts a new one. Useful for a "Reset chat" button, or after the visitor logs out. |
 
-### `LeFlux.dock()` / `LeFlux.undock()`
-
-Programmatically switch between floating mode and docked side-panel mode.
-
-### `LeFlux.clearConversation()`
-
-Wipe the persisted chat history (localStorage) and start a fresh session. Useful for "Reset chat" buttons or post-logout cleanup.
-
-### `LeFlux.showLauncher(visible)`
-
-Per-page override of the dashboard "Hide launcher" setting. Pass `true` to force-show the FAB, `false` to hide. Does NOT persist — refreshing the page returns to whatever the saved dashboard config says.
+Example: a "Ask about pricing" link on your page.
 
 ```js
-// Hide the launcher only on /checkout
-if (location.pathname === '/checkout') {
-  window.addEventListener('leflux:ready', () => window.LeFlux.showLauncher(false));
-}
+document.querySelector('#pricing-question').addEventListener('click', () => {
+  window.LeFlux.open();
+  window.LeFlux.send('What do your plans cost?');
+});
 ```
 
-### `LeFlux.reindex()`
+### Telling the widget who the visitor is
 
-Force the agent to rescan the page for interactive elements. The widget already reindexes automatically on SPA route changes, modal opens, and DOM mutations — only call this manually if you mutated the DOM in a way the MutationObserver missed (rare, mostly debug).
+| Method | What it does |
+|---|---|
+| `LeFlux.identify({ name, email, phone })` | Passes in details your site already knows about the visitor. Values that do not look right are dropped. Returns the values that were accepted. |
+| `LeFlux.setVisitorData({ ... })` | Saves details in this browser, so the agent does not ask for them again. |
 
-### `LeFlux.destroy()`
+```js
+window.LeFlux.identify({ name: 'Sara Khan', email: 'sara@example.com' });
+```
 
-Tear down the widget. Closes WebSocket, removes the shadow root, removes all event listeners. Call this if you need to unmount the widget (e.g. in a SPA where chat is feature-gated by route).
+Details saved in the browser are kept for 30 days. Use `identify()` on pages where your site already knows who is logged in. The details are used only to skip questions the agent would otherwise ask.
 
-After `destroy()`, calling other methods is a no-op. To remount, reload the page or re-attach `embed.js`.
+### Page and layout
 
-## State getters
+| Method | What it does |
+|---|---|
+| `LeFlux.reindex()` | Rescans the page for the elements the agent can use. The widget already does this when the page changes. Call it only after a change the widget could not see. |
+| `LeFlux.destroy()` | Removes the widget from the page. To load it again, reload the page. |
 
-Read-only introspection. All of these return synchronously.
+### Owner methods
 
-| Method                    | Returns                                                                            |
-|---------------------------|------------------------------------------------------------------------------------|
-| `LeFlux.isReady()`        | `true` once the widget has mounted + the session is established.                   |
-| `LeFlux.isOpen()`         | `true` if the chat panel is currently open.                                        |
-| `LeFlux.isExpanded()`     | `true` if docked into side-panel mode.                                             |
-| `LeFlux.getLanguage()`    | Last detected reply language code — `'en'`, `'de'`, `'ar'`, `'es'`, `'roman-urdu'`, etc. |
-| `LeFlux.getSessionId()`   | Current session UUID, or `null` before `leflux:ready`.                             |
-| `LeFlux.getState()`       | Snapshot of everything below.                                                      |
+These matter only when the site owner is previewing the widget on their own site.
+
+| Method | What it does |
+|---|---|
+| `LeFlux.isOwner()` | `true` when the server has confirmed that the visitor is the site owner. |
+| `LeFlux.refreshOwnerMode()` | Checks owner mode again. Returns a promise of `true` or `false`. |
+| `LeFlux.adminLogout()` | Leaves owner mode and removes the owner token from this browser. |
+
+## Reading the state
+
+| Method | Returns |
+|---|---|
+| `LeFlux.isReady()` | `true` once the chat is loaded and has a session. |
+| `LeFlux.isOpen()` | `true` if the chat panel is open. |
+| `LeFlux.isExpanded()` | `true` if the chat is in the docked side panel. |
+| `LeFlux.getLanguage()` | The language code the chat is using, such as `en`. |
+| `LeFlux.getSessionId()` | The current conversation id, or `null` before the widget is ready. |
+| `LeFlux.getState()` | All of the above in one object. |
 
 `getState()` returns:
 
@@ -119,77 +103,80 @@ Read-only introspection. All of these return synchronously.
   ready: true,
   open: false,
   expanded: false,
-  conversation: 'idle',          // 'idle' | 'typing' | 'processing' | 'navigating' | 'awaiting-input'
-  language:     'en',
-  sessionId:    '...',
-  layout:       'floating',
-  host:         'example.com'
+  conversation: 'idle',     // for example 'idle', 'typing', 'processing', 'awaiting-input'
+  language: 'en',
+  sessionId: '...',
+  layout: 'floating',
+  host: 'example.com'
 }
 ```
 
-`conversation` is the high-level state machine you can wire UI off of (spinner, disabled CTA, analytics events). Listen to `leflux:state-change` for live transitions.
+## Subscribing to events
 
-## Subscriptions
-
-`LeFlux.on(name, handler)` — thin sugar over `window.addEventListener('leflux:' + name, handler)`. Returns an `unsubscribe()` function so you don't have to keep a reference to the handler:
+`LeFlux.on(name, handler)` listens for one of the events below. It returns a function that stops listening:
 
 ```js
-const unsub = window.LeFlux.on('reply', (e) => {
-  console.log('agent said:', e.detail.text);
+const stop = window.LeFlux.on('reply', (event) => {
+  console.log('The agent said:', event.detail.text);
 });
-// later:
-unsub();
+
+// Later:
+stop();
 ```
 
-`LeFlux.off(name, handler)` — manual unsubscribe if you already have the handler reference.
+`LeFlux.off(name, handler)` stops listening when you still have the handler.
+
+You can also use `window.addEventListener('leflux:<name>', handler)` directly.
 
 ## Events
 
-The widget dispatches CustomEvents on `window` you can listen to:
+Each event is a `CustomEvent` on `window`. Its `detail` holds the values listed.
 
-| Event                       | When                                                                                                   |
-|-----------------------------|--------------------------------------------------------------------------------------------------------|
-| `leflux:ready`              | Widget mounted, API available. `detail` is the full `getState()` snapshot.                             |
-| `leflux:open`               | Chat opened. `detail.source` is `'click'` \| `'api'` \| `'restore'`.                                   |
-| `leflux:close`              | Chat closed. `detail.source` same shape as above.                                                      |
-| `leflux:expand`             | Visitor (or `LeFlux.dock()`) docked the chat into side-panel mode.                                     |
-| `leflux:collapse`           | Undocked back to floating.                                                                             |
-| `leflux:message`            | Visitor sent a message. `detail.text`, `detail.ts`, `detail.sessionId`.                                |
-| `leflux:reply`              | Agent finished a reply. `detail.text`, `detail.ts`, `detail.isQuestion`, `detail.isError`.             |
-| `leflux:typing-start`       | Agent started typing (dots appeared).                                                                  |
-| `leflux:typing-end`         | Typing dots cleared (reply landed OR agent moved to actions).                                          |
-| `leflux:state-change`       | Conversation state machine transitioned. `detail.state`, `detail.prev`, `detail.ts`.                   |
-| `leflux:action`             | Agent is about to execute an action. `detail.type`, `detail.target`, `detail.description`.             |
-| `leflux:navigating`         | An action plan includes a navigate step. `detail.url`, `detail.method`.                                |
-| `leflux:language-detected`  | The reply language changed since the last message. `detail.lang`, `detail.prev`.                       |
-| `leflux:task_complete`      | Multi-step task ended. `detail.summary`.                                                               |
-| `leflux:error`              | An error surfaced. `detail.message`, optional `detail.code`.                                           |
-| `leflux:destroy`            | Fires once when `LeFlux.destroy()` completes (window.LeFlux is unset immediately after).               |
+| Event | When it fires | `detail` |
+|---|---|---|
+| `leflux:ready` | The widget is loaded. | The `getState()` object. |
+| `leflux:open` | The chat panel opens. | `source`: what opened it. |
+| `leflux:close` | The chat panel closes. | `source`: what closed it. |
+| `leflux:expand` | The chat is docked into the side panel. | |
+| `leflux:collapse` | The chat returns to the floating panel. | |
+| `leflux:layout-change` | The layout changes. | `layout` |
+| `leflux:message` | The visitor sends a message. | `text`, `ts`, `sessionId` |
+| `leflux:reply` | The agent finishes a reply. | `text`, `ts`, `isQuestion`, `isError`, `sessionId`. Replies from a person on your team also have `from` and `agentName`. |
+| `leflux:typing-start` | The agent starts to reply. | |
+| `leflux:typing-end` | The agent stops typing. | |
+| `leflux:state-change` | The chat moves to a new state. | `state`, `prev`, `ts` |
+| `leflux:language-detected` | The language of the chat changes. | `lang`, `prev` |
+| `leflux:action` | The agent is about to perform a step on the page. | `type`, `target`, `description` |
+| `leflux:navigating` | The agent is about to move to another page. | `url`, `method` |
+| `leflux:task_complete` | A task has finished. | `summary` |
+| `leflux:error` | Something went wrong in the chat. | `message`, optional `code` |
+| `leflux:identify` | The visitor gives their details in the pre-chat form. | The accepted fields and `source`. |
+| `leflux:admin` | Owner mode turns on or off. | `on` |
+| `leflux:handoff-requested` | The visitor asked for a person. | |
+| `leflux:agent-joined` | A person on your team joins the chat. | |
+| `leflux:agent-message` | A person on your team sends a message. | |
+| `leflux:agent-left` | The person on your team leaves the chat. | |
+| `leflux:destroy` | `LeFlux.destroy()` has finished. | |
 
-Example — fire your analytics on every visitor message:
+Example: send each visitor message to your own analytics.
 
 ```js
-window.addEventListener('leflux:message', (e) => {
-  analytics.track('chat_message', { text: e.detail.text });
+window.addEventListener('leflux:message', (event) => {
+  analytics.track('chat_message', { text: event.detail.text });
 });
 ```
 
-## Embed-script data attributes
+## Script attributes
 
-A few optional config knobs live on the `<script>` tag instead of the JS API (since they're read before the widget mounts):
+Some options are read from the `<script>` tag when the widget loads.
 
-| Attribute                      | What                                                            |
-|--------------------------------|-----------------------------------------------------------------|
-| `data-preview`                 | `"true"` skips server calls entirely — useful for visual testing without registering a site. |
-| `data-no-user-memory`          | `"true"` disables the 30-day visitor data cache (no name/email recall across forms). |
-| `data-no-visitor-id`           | `"true"` disables the anonymous visitor-id cookie.              |
-| `data-no-spa-detect`           | `"true"` disables History API patching (rare, mostly debug).    |
-| `data-debug`                   | `"true"` re-enables verbose `[LeFlux]` console logs on a production hostname. By default, logs are silent on customer prod and loud on `localhost` / `*.local` / `staging.*` / `dev.*` / `preview.*` / `test.*`. |
+| Attribute | Effect |
+|---|---|
+| `data-preview="true"` | Shows the widget without making any network calls. Used for visual testing. |
+| `data-debug="true"` | Turns on the widget's console logs on a live site. |
 
-None of these are required. The widget mounts with safe defaults if you paste only the bare snippet.
+Other `data-*` attributes on the snippet are covered in the install guides for each platform.
 
-## Notes
+## Server-side integrations
 
-The API is intentionally tiny — most config belongs in the dashboard, not in code. If you find yourself reaching for advanced JS API, the dashboard probably has a knob for it. Contact support at ishaquehassan@digitalhire.com if you hit a real gap.
-
-For server-side integrations (push events into Slack, log to your own analytics backend, custom action verification) see the [WebSocket events](/docs/advanced/websocket-events/) reference.
+The JavaScript API runs in the visitor's browser. To send conversations, leads and handoffs to your own systems, use [webhooks](/docs/integrations/webhooks/). Webhooks are signed and sent as they happen.

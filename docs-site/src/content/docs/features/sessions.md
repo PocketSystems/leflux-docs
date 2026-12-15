@@ -1,81 +1,54 @@
 ---
 title: Session persistence
-description: How conversations survive page reloads and tab switches.
+description: How a conversation carries on across page loads, tabs, dropped connections and server restarts, and what is stored where.
 ---
 
-A "session" in LeFlux is a single ongoing visitor conversation. It survives:
+A session is one visitor's conversation, in one browser. It survives page loads and moves between pages. It also recovers from a dropped connection, and in most cases from a server restart.
 
-- Page reloads
-- Cross-page navigations (SPA + hard reloads)
-- Browser tab close + reopen (within 24h)
-- Network blips (auto-reconnect)
+## What is stored, and for how long
 
-## Storage
+| Where | What | How long |
+|---|---|---|
+| The visitor's browser | The session id | Until it is cleared or replaced. |
+| The visitor's browser | The chat history | 24 hours from the last save. |
+| The visitor's browser | The widget's state, such as whether the chat is open | 24 hours. |
+| The visitor's browser | Details the visitor gave (name, email, phone) | 30 days. |
+| The server, in memory | The active conversation and any task in progress | 30 minutes without activity. |
+| The server, saved | The conversation messages, for your dashboard | Kept with your site's records. |
 
-| Where        | What                                                              | TTL                       |
-|--------------|-------------------------------------------------------------------|---------------------------|
-| `localStorage` | Session id, full message history, widget state (open/docked)    | 24h (default)             |
-| `localStorage` | User data (name, email, phone) from form-fills                  | 30 days                   |
-| Server       | Session state + history + crawled context                         | 30 min idle eviction      |
-| Server (persisted) | Persisted message log (for dashboard analytics)              | Forever (until you delete) |
+The browser's history expires after 24 hours. That does not delete the messages saved on the server.
 
-## Restore flow
+## What happens when the page loads
 
-When the widget mounts on a page:
+1. The widget reads the saved session id and asks the server for that conversation.
+2. If the server still has the conversation, it sends back the settings and the history. If the server has lost it after a restart, it restores the saved copy when that copy is less than 24 hours old.
+3. The widget joins the conversation and shows the earlier messages.
+4. If the conversation cannot be restored, the widget starts a new one. It passes along the recent messages from this browser, so the agent keeps the thread.
 
-1. Read `leflux:sessionId` from localStorage.
-2. If found AND under 24h old, call `POST /api/session/<id>` to verify the server still has it.
-3. Server responds with restored history + active task state.
-4. Widget hydrates the chat-window with the prior messages.
-5. If the previous session is gone (server-evicted past 30min idle), widget starts a fresh session — but visitor sees the locally-cached messages so the UI doesn't go blank.
+A conversation that started but never got a reply may not have a saved copy on the server, so a new one starts instead.
 
-## Cross-tab behavior
+## Several tabs of the same site
 
-Multiple tabs of the same origin share the same localStorage. Two tabs of your site = same session id = same conversation.
+Tabs on the same site share the browser's storage, so they see the same session id.
 
-A `BroadcastChannel` syncs state across tabs:
+Only one tab holds the live connection at a time. When a second tab joins, the first receives a notice that another tab has taken over. It rejoins before it sends its next message. Changes in one tab do not appear in another tab straight away.
 
-- Visitor types in tab A → message appears in tab B too.
-- Tab B opens chat → tab A's open state mirrors.
-- Chat closes in either → all tabs close.
+## Dropped connections and missed messages
 
-If two tabs send a message simultaneously, the server enforces one-socket-per-session (newer socket wins). The older tab gets a brief "another tab took over" indicator and goes read-only for a few seconds.
+If the connection drops, the widget reconnects and joins the conversation again. It also tells the server the visitor is still there, so the team can see whether the visitor is online.
 
-## Manual reset
+Messages sent while the connection was down are not replayed over the live channel. The widget can fetch saved messages from the server to fill the gap. This covers messages from your team, such as replies sent by email.
 
-Visitors can clear the session by:
+## Clearing a conversation
 
-- **Long-pressing the chat header** → "Clear conversation" appears.
-- Or via `localStorage.clear()` from DevTools.
+- The page can clear the conversation with `LeFlux.clearConversation()`. See the [JavaScript API](/docs/advanced/programmatic-api/).
+- Clearing the site's data in the browser removes the saved session id, the history and the remembered details.
+- The copy saved on the server stays with your site's records. Ending a session with `DELETE /api/session/:id` only removes it from the server's active memory. See [REST endpoints](/docs/api/rest/).
 
-After clear, the next message starts a fresh session with a new id.
+## Across devices
 
-## Privacy controls
+There is no sync between devices. A conversation on a phone and one on a laptop are two separate conversations.
 
-You control session retention via the dashboard:
+## Interrupted tasks
 
-- **Settings → Privacy → Session retention** — default 24h on client + 30min idle on server. Reduce for high-privacy contexts.
-- **Settings → Privacy → Message log** — toggle whether messages persist on our servers for dashboard review. Default ON for analytics.
-
-Visitors can request deletion via your site's privacy mechanism; LeFlux exposes a `DELETE /api/session/:id` for one-off purges.
-
-## Anonymous by default
-
-Sessions are NOT tied to a visitor identity. A `leflux:visitorId` cookie is generated per browser for analytics aggregation but isn't tied to any PII. If your privacy policy requires zero anonymous tracking, set `data-no-visitor-id` on the embed snippet.
-
-## Liveness
-
-Transport-level ping/pong (about every 25s) keeps the connection warm and lets the server detect dropped sockets quickly. After 30 minutes of session inactivity (no new visitor messages OR action results) the server-side session evicts; localStorage history on the client still survives the 24h TTL and a fresh session_init reuses it.
-
-## Cross-device
-
-There's no cross-device session sync — sessions are per-browser. Visitor on phone + laptop = two separate sessions. (Coming later if there's demand.)
-
-## What happens on reload mid-task
-
-If the visitor reloads while an action sequence is mid-execution:
-
-- Server holds the task state for 30s post-disconnect.
-- Widget re-mounts on the new page, restores localStorage state, reconnects WS.
-- Server resumes the task from where it left off if the new page's URL matches the expected next-step URL.
-- Otherwise the task aborts cleanly with a "we got interrupted by a reload — what next?" message.
+If the agent moves the visitor to another page as part of a task, the widget remembers the task and carries on on the new page. The agent is told which steps have already run, so it can continue from there. Recovery depends on the saved task and the page the visitor lands on, so it is not a guarantee that every step will run again.

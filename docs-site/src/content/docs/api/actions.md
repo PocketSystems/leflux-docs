@@ -1,155 +1,58 @@
 ---
 title: Action types
-description: Every action.type the agent can emit and the widget can execute.
+description: The steps the widget can perform on a page, the fields each one takes, and how results are reported back.
 ---
 
-The agent's full action vocabulary. Reference for integrators logging or reacting to the agent's events.
+The agent does things on your page by sending a list of steps. The widget performs them in order, one at a time, and reports each result. This page lists the steps the widget can run. It is useful when you are trying to understand what the visitor saw.
 
-## Action primitives (inside `execute_generic_sequence.steps`)
+## Steps
 
-| `action`     | Args                                            | What                                                     |
-|--------------|-------------------------------------------------|-----------------------------------------------------------|
-| `click`      | `elementId: number`                             | Click the element by index                                |
-| `type`       | `elementId`, `inputData: string`                | Type into an input / textarea                             |
-| `select`     | `elementId`, `inputData: string`                | Pick a `<select>` option matching inputData               |
-| `scroll_to`  | `elementId: number`                             | Scroll the element into the viewport                     |
-| `navigate`   | `url: string`                                   | SPA-aware nav (relative path / pathname#hash / full URL) |
-| `wait`       | `waitDuration: number` (ms)                     | Pause N ms before the next step                          |
+Each step names what to do. Most steps point at an element on the page by its `elementId`, the number the widget gave that element in the current scan.
 
-Optional fields on every step:
-- `description: string` — one short label for logging.
+| Step | Also accepted as | Fields | What it does |
+|---|---|---|---|
+| `click` | `click_element` | `elementId` | Clicks the element. |
+| `type` | `type_text` | `elementId`, `inputData` | Types the text into an input or text area. |
+| `select` | `select_option` | `elementId`, `inputData` | Picks the option that matches `inputData` in a drop-down. |
+| `scroll_to` | `scroll` | `elementId` | Scrolls the element into view. |
+| `navigate` | | `url` | Moves to another page on your site. A path or a full URL. |
+| `wait` | | `elementId` | Waits until the element appears on the page. |
+| `keyboard` | `key` | `key`, optional `elementId` | Presses a key, such as `Enter` or `Escape`. |
+| `hover` | | `elementId` | Moves the pointer over the element. |
+| `double_click` | `doubleclick` | `elementId` | Double-clicks the element. |
+| `add_to_cart` | | product details | Adds a product to the cart. See below. |
+| `remove_from_cart` | | product details | Removes a product from the cart. |
+| `clear_cart` | | none | Empties the cart. |
 
-## Top-level action types (emitted directly, not nested in a sequence)
+Any step can also have a `description`. It is a short label, such as "Add to cart", that the visitor can see while the step runs.
 
-### `execute_generic_sequence`
+### Notes on specific steps
 
-The most common shape. Wraps the primitives above.
+- **`select`** chooses an option by its label. If no option matches, the step fails and the result says so.
+- **`navigate`** moves within your site. If your site is a single-page app that the widget recognises, the move happens without a full page reload. Otherwise the browser loads the page. Links that are not web addresses are refused.
+- **`wait`** does not take a fixed time. It waits for the element to appear, and then the batch goes on. If the element does not appear in time, the step fails.
+- **Cart steps** depend on the store. On Shopify the widget adds an item by product name. On other stores it presses the product's own add button. It never adds an item it cannot match to a product on the page.
 
-```json
-{
-  "type": "execute_generic_sequence",
-  "steps": [
-    { "action": "type",  "elementId": 12, "inputData": "Ahmed" },
-    { "action": "click", "elementId": 19, "description": "submit" }
-  ]
-}
-```
+## Review before a step that cannot be undone
 
-### `click_element`
+Some steps would send, pay, delete or change something the visitor cannot take back. The widget shows a review card first. The card names the action in a short label, such as "Place order", and waits for the visitor to say yes.
 
-Single click. Slightly more lightweight wire format.
+The kinds of step that get a review are:
 
-```json
-{
-  "type": "click_element",
-  "elementId": 19,
-  "description": "open menu"
-}
-```
+| Kind | Examples |
+|---|---|
+| `payment` | Placing an order, paying, or subscribing to a paid plan. |
+| `submit` | Sending a form with the visitor's personal details. |
+| `send` | Sending a message, review or comment in the visitor's name. |
+| `delete` | Deleting or cancelling an order, a subscription or an account. |
+| `account` | Logging out, or changing a password or email address. |
 
-### `ask_user`
+If the visitor says no, the task stops. See [Watching and stopping the agent](/docs/features/watch-and-control/).
 
-Pause the task and ask the visitor for a value.
+Older widgets, which do not support review cards, ask the visitor a plain yes or no question in the chat instead.
 
-```json
-{
-  "type": "ask_user",
-  "question": "What's your email address?",
-  "field_name": "email",
-  "field_type": "email"
-}
-```
+## Results
 
-`field_type`: `text | email | phone | number | date | address | password`.
+For each step the widget reports `success` (true or false), the `description`, and an `error` when the step failed. A batch of steps is reported as one result that lists each step. The batch stops at the first step that fails, and the result says which step that was.
 
-### `task_complete`
-
-Multi-step task ended successfully.
-
-```json
-{
-  "type": "task_complete",
-  "summary": "Sent the contact form."
-}
-```
-
-### `abort_workflow`
-
-The task can't be achieved; explain why.
-
-```json
-{
-  "type": "abort_workflow",
-  "reason": "I couldn't find that page on the site."
-}
-```
-
-### `none`
-
-Pure information answer, no DOM action.
-
-```json
-{
-  "type": "none"
-}
-```
-
-The accompanying `message` field carries the answer.
-
-### `render_ui_block`
-
-Render a structured card instead of plain text. See [Rich UI blocks](/docs/features/ui-blocks/).
-
-```json
-{
-  "type": "render_ui_block",
-  "block_type": "pricing_cards",
-  "data": { "plans": [...] }
-}
-```
-
-### `confirmation_required`
-
-High-stakes action gate.
-
-```json
-{
-  "type": "confirmation_required",
-  "message": "Delete this account permanently?",
-  "confirm_label": "Delete",
-  "cancel_label": "Cancel",
-  "pending_action": { ... the action to execute on confirm ... }
-}
-```
-
-Visitor taps Confirm → server executes `pending_action`. Cancel → task aborts.
-
-## Result shape (sent back via `action_complete`)
-
-```ts
-type ActionResult = {
-  success: boolean;
-  elementId?: number;
-  selector?: string;       // legacy fallback when ID-less
-  url?: string;            // for navigate results
-  description?: string;    // human-readable summary
-  error?: string;          // present on failure
-  text?: string;           // for type/select — the value entered
-};
-```
-
-For sequences, the result is `{ success, results: StepResult[], completedSteps: number, totalSteps: number }`.
-
-## How the agent picks an action
-
-The agent follows the [Operating principles](/docs/getting-started/how-it-works/#operating-principles) and the navigation decision tree:
-
-1. Information question → `none` with inline answer from knowledge base.
-2. UI-block-compatible question → `render_ui_block`.
-3. Singular navigation intent → single `navigate` or `click` in a sequence.
-4. Form-fill → multi-step `execute_generic_sequence`.
-5. Missing required value → `ask_user`.
-6. Done + verified → `task_complete`.
-7. Can't proceed → `abort_workflow`.
-
-Each iteration also receives a `[state]` system message describing what the previous action did (URL change, no-op, etc) so the LLM can self-correct.
+These results are sent back to the server. The agent reads them and decides what to do next, such as trying again, asking the visitor for help, or ending the task.
