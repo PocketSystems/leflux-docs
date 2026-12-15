@@ -1,67 +1,45 @@
 ---
 title: WordPress
-description: Install LeFlux on a WordPress site without touching theme files.
+description: Install LeFlux on a WordPress site without editing a theme that updates often.
 ---
 
-Three ways to add the LeFlux snippet to WordPress, fastest to most explicit.
+There are three ways to add the snippet to WordPress. The first is the easiest and survives theme updates.
 
-## Option A — header/footer plugin (recommended)
+```html
+<script src="https://leflux.ai/embed.js" async></script>
+```
 
-Easiest, theme-independent, survives theme updates.
+## Option A: header and footer plugin (recommended)
 
-1. Install **WPCode** (formerly Insert Headers and Footers) or any equivalent.
-2. In WordPress admin → **WPCode → Header & Footer**.
-3. In the **Footer** section paste:
+1. Install a header and footer plugin, such as **WPCode**.
+2. Open its header and footer settings.
+3. Paste the snippet into the **Footer** section.
+4. Save, then open your site in a private window to check the launcher.
 
-   ```html
-   <script src="https://leflux.ai/embed.js" async></script>
-   ```
+Plugin menus change, so use the footer or "scripts in body" field of whichever plugin you choose.
 
-4. **Save**.
-5. Visit your site in an incognito window to verify the launcher appears.
+## Option B: theme file
 
-## Option B — theme editor
+Use this only with a child theme, or a theme you will not update.
 
-Works on classic themes that expose template files.
-
-1. WordPress admin → **Appearance → Theme File Editor**.
+1. Open **Appearance → Theme File Editor**.
 2. Open `footer.php`.
-3. Right before `</body>` paste the snippet from Option A.
-4. **Update file**.
+3. Paste the snippet right before `</body>`.
+4. Save the file.
 
-Themes that update via the theme store will overwrite this on every update. Prefer Option A unless you use a child theme.
+A normal theme update replaces this edit.
 
-## Option C — block theme (FSE) site editor
+## Caching
 
-For full-site-editing themes (Twenty Twenty-Four+, Spectra, Kadence, etc).
+If you use a page cache (WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache), clear it after you add the snippet. If the cache plugin combines or defers scripts, exclude `https://leflux.ai/embed.js` from that setting.
 
-1. **Appearance → Editor → Patterns** (or **Templates → Footer**).
-2. Add a **Custom HTML** block at the bottom of the footer template.
-3. Paste the snippet, save.
+## Verifying it works
 
-## Caching gotchas
+1. Open your site in a private window and wait for the launcher.
+2. If it does not appear, see [Widget not loading](/docs/troubleshoot/not-loading/).
 
-If your site uses WP Rocket, WP Super Cache, W3 Total Cache, or LiteSpeed Cache:
+The most common cause is a domain that is not set up for this site. Check the site's primary domain in your LeFlux dashboard (Settings → Primary domain). The `www` and bare forms of a domain count as the same site.
 
-- Clear the cache after pasting the snippet, otherwise visitors see a stale page without the widget.
-- Some caches inline + minify external scripts — add `https://leflux.ai/embed.js` to the **JS exclusion list** so it's loaded as-is. Don't combine it with other scripts.
+## Multilingual sites
 
-## CDN gotchas
-
-If you proxy through Cloudflare:
-
-- The `embed.js` request itself is `Cache-Control: no-cache` so each visitor always gets the latest bundle. No special Cloudflare config needed.
-- If you have **Rocket Loader** enabled, LeFlux may load LATE. Disable Rocket Loader on the page or add `data-cfasync="false"` to the script tag.
-
-## Verification
-
-Open Chrome DevTools → Network → reload. You should see two requests to `leflux.ai`:
-
-- `/embed.js` — small loader
-- `/leflux-agent.js` — the main bundle (~150 KB gzipped)
-
-If only `/embed.js` appears and `/leflux-agent.js` is missing or 4xx, the site init was rejected because your domain isn't in the allowed-host list. Open the LeFlux dashboard → Settings → Allowed hosts and add your WordPress site's domain (and `www.` variant if you use one).
-
-## Multilingual sites (Polylang / WPML)
-
-The widget auto-mirrors the visitor's typed language per turn. You don't need to install separate snippets for each language. One token covers all languages on the same domain.
+You do not need a separate snippet for each language. The widget answers in the language the visitor writes in.

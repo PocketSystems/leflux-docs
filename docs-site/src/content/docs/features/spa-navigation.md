@@ -1,91 +1,30 @@
 ---
-title: SPA navigation
-description: How LeFlux survives client-side route changes.
+title: Single-page navigation
+description: How the widget follows page changes on single-page sites, and how it moves the visitor to another page.
 ---
 
-LeFlux runs in the visitor's browser as a single long-lived instance. When a Single-Page Application (Next.js, React Router, Vue Router, SvelteKit, Solid) changes routes client-side, the widget needs to:
+Many sites change pages without a full reload. The address changes, and the page content is swapped by the site's own code. This is common on sites built with React, Vue, Angular, Next.js, Nuxt or Svelte.
 
-1. Detect the route change.
-2. Re-index the new page's interactive elements.
-3. Re-establish page context.
-4. Preserve conversation history.
+The widget copes with both kinds of site.
 
-All four happen automatically.
+## Following page changes
 
-## Detection
+The widget notices when the address changes without a reload, whether through the browser's history or a change to the part of the address after `#`. Each time, it looks at the page again, so the agent sees the new content.
 
-The widget patches `history.pushState` + `history.replaceState` to emit synthetic `leflux:locationchange` events, and listens for native `popstate`. Any of these triggers the route-change pipeline:
+## Moving the visitor
 
-```
-SPA navigation
-   ↓
-window.location.href changed
-   ↓
-emit 'leflux:locationchange'
-   ↓
-debounce 200ms (wait for the new route's render to settle)
-   ↓
-re-index interactive elements
-   ↓
-update session.lastObservedUrl
-   ↓
-ready for next visitor turn
-```
+When the agent needs to move to another page on your site, the widget decides how to do it:
 
-The 200ms debounce is critical — most SPAs re-render in a few frames, so indexing immediately would miss the new content.
+- If your site is a single-page app the widget recognises, it moves inside the app, so the chat and the conversation stay as they are.
+- If the move inside the app does not change the page, the widget falls back to loading the page normally.
+- If the link goes to another site, or your site is not a recognised single-page app, the page loads normally.
 
-## What's preserved
+The chat keeps the conversation when the visitor moves, so the agent can continue the task on the new page. See [Session persistence](/docs/features/sessions/).
 
-- Conversation history (visitor + assistant messages)
-- Current chat-open / docked state
-- Current visitor session id (long-lived)
-- localStorage caches: user-data-store, persisted state, dismissal flags
+## Smooth scrolling
 
-## What changes
+Smooth-scrolling libraries, such as Lenis, are recognised. The chat panel scrolls on its own, so the page's smooth scrolling does not affect it.
 
-- `indexedElements` array (re-built for the new route)
-- Page context (URL, title, visibleText)
-- Auto-config theme samples (re-sampled if it's a redesigned page)
+## If something does not work
 
-## Detected frameworks
-
-The widget auto-detects: Next.js, React Router, Vue Router, SvelteKit, Solid Router, Astro view transitions. Detection is informational — the actual routing handler is universal (`history.pushState` + `popstate`). Auto-detect just lets us log a friendly tag.
-
-## How agent navigation interacts
-
-When the agent emits `navigate`, the widget:
-
-1. Calls `history.pushState` with the new URL (no page reload).
-2. Dispatches a `popstate` event so the host SPA's router picks it up.
-3. The SPA renders the new route.
-4. The route-change pipeline fires, indexer re-scans.
-5. Next iteration's context has the new URL + indexed elements.
-
-This means the widget cooperates with your SPA router instead of fighting it. Visitor's client state (logged-in session, in-flight form data on other pages, Redux/Zustand store) survives the navigation.
-
-## When it falls back to a full reload
-
-Three cases trigger a real `window.location.href` assignment:
-
-1. Cross-origin navigate (security — pushState refuses cross-origin URLs).
-2. The SPA doesn't have a router (plain HTML site with `<a href>` links).
-3. The host page sends a `leflux:disable-spa` event (escape hatch for hosts that don't want client-side route changes from the widget).
-
-In those cases the page hard-reloads, session state restored from localStorage on the new page's widget mount.
-
-## Smooth-scroll libraries
-
-Lenis, GSAP ScrollSmoother, locomotive-scroll — all override native wheel scroll. The widget detects these and:
-
-- Adds `data-lenis-prevent` to its shadow host so Lenis skips wheel hijack inside the panel.
-- Uses `event.stopPropagation` at window-capture for wheel events targeting the shadow root.
-
-Scroll inside the chat panel stays inside the panel; host page scroll continues as normal everywhere else. See [Smooth-scroll troubleshooting](/docs/troubleshoot/smooth-scroll/).
-
-## React strict mode
-
-In dev, React strict mode double-mounts components. The widget handles this — the second mount detects the existing instance and skips re-initialization. No duplicate launcher.
-
-## Astro view transitions
-
-When the host uses Astro's `<ViewTransitions />`, the widget's shadow root persists across page transitions (we add `transition:persist` semantics via a custom listener). Conversation survives the transition.
+See [Single-page routes](/docs/troubleshoot/spa-routes/) and [Smooth scrolling](/docs/troubleshoot/smooth-scroll/).

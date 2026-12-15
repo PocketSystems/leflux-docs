@@ -1,13 +1,13 @@
 ---
 title: React / Next.js
-description: Install LeFlux in a React or Next.js app.
+description: Install LeFlux in a React, Vite, or Next.js app.
 ---
 
-LeFlux runs in the visitor's browser, not on your server, so it works in any React / Next.js app the same way as a plain script tag.
+LeFlux runs in the visitor's browser, so it works in a React or Next.js app the same way as a plain script tag. You do not need a token or key.
 
 ## Next.js (App Router)
 
-In `app/layout.tsx`:
+In `app/layout.tsx`, add the script inside `<body>`:
 
 ```tsx
 import Script from 'next/script';
@@ -17,23 +17,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
-        <Script
-          src="https://leflux.ai/embed.js"
-          strategy="afterInteractive"
-        />
+        <Script src="https://leflux.ai/embed.js" strategy="afterInteractive" />
       </body>
     </html>
   );
 }
 ```
 
-No `data-site-token` to set. The widget identifies your site from the browser's `Origin` header against the allowed-host list you configure in the LeFlux dashboard. As long as your production domain is in that list, the widget mounts.
-
-`strategy="afterInteractive"` matches the widget's design — it doesn't need to load before hydration, and waiting until after gets you a faster First Contentful Paint.
-
 ## Next.js (Pages Router)
 
-In `pages/_document.tsx`:
+In `pages/_document.tsx`, add the script inside `<body>`:
 
 ```tsx
 import { Html, Head, Main, NextScript } from 'next/document';
@@ -46,19 +39,16 @@ export default function Document() {
       <body>
         <Main />
         <NextScript />
-        <Script
-          src="https://leflux.ai/embed.js"
-          strategy="afterInteractive"
-        />
+        <Script src="https://leflux.ai/embed.js" strategy="afterInteractive" />
       </body>
     </Html>
   );
 }
 ```
 
-## Plain Create React App / Vite
+## Create React App and Vite
 
-Put the script tag in `public/index.html`:
+Add the script to the HTML file that your app loads. For Create React App that is `public/index.html`. For Vite it is `index.html` in the project root.
 
 ```html
 <body>
@@ -67,51 +57,35 @@ Put the script tag in `public/index.html`:
 </body>
 ```
 
-Same on Vite — put it in `index.html` at the project root.
+## Client-side navigation
 
-## React Router / Next.js client-side navigation
+The widget watches route changes made with the History API, which covers React Router and the Next.js `Link` component. After a route change it reads the new page again, and the conversation continues.
 
-LeFlux is SPA-aware. It listens to History API events (`pushState`, `replaceState`, `popstate`) so when you navigate via `<Link>` it:
+If your app changes pages in a way the widget does not see, call the reindex method after the change:
 
-1. Detects the route change.
-2. Re-indexes interactive elements on the new page.
-3. Preserves the chat conversation across routes.
+```js
+window.LeFlux?.reindex();
+```
 
-You don't need to re-mount the widget on route changes — the single embed instance handles every route in your app.
+## Conditional rendering
 
-## Server-side rendering (Next.js, Remix, SvelteKit)
-
-`embed.js` is purely client-side. It checks for `typeof window !== 'undefined'` before doing anything, so it's safe to include in SSR'd templates. Nothing runs at build/render time.
-
-## Environment-conditional rendering
-
-If you don't want the widget on certain environments (e.g. preview deploys you don't want to crawl), gate the script:
+To show the widget only in some environments, render the script only in those environments:
 
 ```tsx
 const showWidget = process.env.NEXT_PUBLIC_ENABLE_LEFLUX === '1';
 
 return (
   <>
-    {/* ...your app... */}
-    {showWidget && (
-      <Script
-        src="https://leflux.ai/embed.js"
-        strategy="afterInteractive"
-      />
-    )}
+    {/* your app */}
+    {showWidget && <Script src="https://leflux.ai/embed.js" strategy="afterInteractive" />}
   </>
 );
 ```
 
-Production + staging use SEPARATE sites in the LeFlux dashboard, each with their own allowed-host list. Same embed snippet works on both — the server routes traffic to the correct tenant via the request `Origin`.
+Keep production and staging as separate sites in the LeFlux dashboard, each with its own settings and crawled pages. The same snippet works on both.
 
 ## Verifying it works
 
-After deploy, open Chrome DevTools → Network. You should see two requests on first load:
-
-- `embed.js` (~5 KB)
-- `leflux-agent.js` (~150 KB gzipped)
-
-Then a `wss://leflux.ai` WebSocket connection in the WS tab.
-
-If `embed.js` 200s but `leflux-agent.js` is 4xx or missing — the host wasn't allowed. Check **Dashboard → Settings → Allowed hosts** and make sure your prod domain is in the list.
+1. Deploy, then open the site in a private window.
+2. In the browser's developer tools, open the Network tab and reload. You should see a request for `embed.js` and a request for `leflux-agent.js`, both from `leflux.ai`.
+3. If `embed.js` loads but `leflux-agent.js` does not, the site's domain is not set up in LeFlux. Check the site's primary domain in the dashboard under **Settings → Primary domain**.

@@ -31,7 +31,7 @@ A site can have up to 10 endpoints, each with its own events and its own signing
 | `handoff.ended` | Your team member left and the AI is answering again. |
 | `visitor.identified` | LeFlux learned the visitor's name, email or phone during the conversation. |
 | `form.submitted` | The agent filled in and submitted a form on your site for the visitor. |
-| `cart.item_added` | The agent added a product to the visitor's cart. |
+| `cart.item_added` | The agent added a product to the visitor's cart. Sent for Shopify stores. |
 
 An endpoint set to **All events** also receives events added in the future. Ignore the types you do not handle.
 
@@ -80,7 +80,9 @@ Every delivery is one event, as JSON:
 - `data.message` is on the `message.*` events. `sender.type` is `visitor`, `ai` or `agent` (with `name` for a team member). `source.type` says where it came from: `widget`, `dashboard` or `email`.
 - `buttons` on an AI reply are the links it offered, for example `{ "label": "See pricing", "url": "https://acme.com/pricing", "kind": "link" }`.
 - Other events add their own field to `data`: `handoff` on `handoff.*`, `reason` on `conversation.ended`, `form` on `form.submitted`, `cart` on `cart.item_added`.
-- Visitor `name`, `email` and `phone` are only included when the endpoint's **Include visitor contact details** setting is on. Turn it off for an endpoint that should never hold personal data.
+- `form` holds `outcome` (`confirmed` when your page said the form went through, `unknown` when it said nothing), `fields` (the answers the agent filled in, under your form's own field names), and `page_url`. Passwords and card numbers are never included. One step of a longer form does not count as a submission, and neither does a form your page refused.
+- `cart` holds `added` (`title` and `variant`), `item_count`, `total` and `currency`.
+- Visitor `name`, `email` and `phone` are only included when the endpoint's **Include visitor contact details** setting is on. With it off, `form.fields` keeps the field names and every value is `null`. Message texts are still sent as the visitor wrote them.
 - Test sends from the dashboard carry `"test": true` and sample data.
 
 ## Verify the signature

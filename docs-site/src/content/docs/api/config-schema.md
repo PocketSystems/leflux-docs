@@ -1,100 +1,74 @@
 ---
 title: Config schema
-description: Per-site config object — every field, every type.
+description: The settings each site saves in the dashboard, what values they accept, and what the widget does with them.
 ---
 
-The site config is stored server-side per site and surfaced to the widget via the `/api/session/init` response. Every field documented below.
+Your dashboard saves a set of settings for each site. The widget reads them when it loads, through the `siteConfig` part of the [session response](/docs/api/rest/). Any setting you leave unset falls back to the widget's default.
 
-## Top-level shape
+You set these in the dashboard. You do not need to write this JSON yourself.
 
-```ts
-type SiteConfig = {
-  layout?: 'floating' | 'bottom-bar' | 'side-panel'; // default 'floating'
-  primaryColor?: string;       // hex / rgb / hsl / color()
-  greeting?: string;           // max 240 chars, supports **bold**
-  position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
-  siteName?: string;           // shown as "{siteName} Assistant" in header
-  logoUrl?: string;            // public image URL, square ≥64px
+## Settings
 
-  typography?: {
-    headingFont?: string;
-    bodyFont?: string;
-    headingWeight?: string;    // CSS font-weight, e.g. '800'
-    buttonRadius?: string;     // CSS radius, e.g. '8px'
-  };
+| Field | Accepted values | Default | Set in |
+|---|---|---|---|
+| `layout` | `floating`, `bottom-bar`, `side-panel` | `floating` | Settings → Layout |
+| `layoutLocked` | `true` or `false` | `false` | Settings → Layout, "Lock this layout" |
+| `primaryColor` | a hex colour, such as `#F14E0A` | your site's colour, detected when possible | Settings → Look |
+| `greeting` | text, up to 200 characters | `Hi! How can I help?` | Settings → Welcome |
+| `welcomeStyle` | `minimal`, `avatar`, `suggestions`, `gradient`, `cards` | `minimal` | Settings → Welcome |
+| `welcomePrompts` | up to four starter questions, one per line | suggested from your site's content | Settings → Welcome |
+| `launcher` | see below | widget defaults | Settings → Launcher |
+| `nudge` | see below | off | Settings → Nudge |
+| `preChat` | see below | off | Settings → Ask before chatting |
+| `voiceInput` | `true` or `false` | `true` | Settings → Voice input |
 
-  launcher?: LauncherConfig;
-  nudge?: NudgeConfig;
-  quickChips?: QuickChip[];
+### Welcome styles
 
-  allowedHosts?: string[];     // hosts allowed to mount with this site's token
+| Value | Name in the dashboard | What the visitor sees |
+|---|---|---|
+| `minimal` | Minimal | The greeting with a small spark. |
+| `avatar` | Concierge | A centred avatar that shows the assistant is online. |
+| `suggestions` | Suggestions | The greeting, with starter questions. |
+| `gradient` | Gradient hero | A bold banner in your brand colour. |
+| `cards` | Quick actions | Starter questions shown as cards. |
 
-  // Internal — auto-set by the crawler, surfaced as fallback:
-  detectedPrimaryColor?: string;
-};
-```
+`welcomePrompts` are used only with `suggestions` and `cards`. If you leave them empty, the widget suggests questions based on your site's content.
 
-## LauncherConfig
+### `launcher`
 
-```ts
-type LauncherConfig = {
-  shape?: 'circle' | 'squircle' | 'pill';   // default 'circle'
-  size?: 'sm' | 'md' | 'lg';                // default 'md'
-  icon?: 'chat' | 'sparkle' | 'question' | 'lightning' | 'cursor';  // default 'chat'
-  position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
-  offsetX?: number;  // px, default 24
-  offsetY?: number;  // px, default 24
-  glow?: boolean;    // default true
-};
-```
+| Field | Values | Default |
+|---|---|---|
+| `shape` | `sharp`, `rounded`, `circle` | `circle` |
+| `size` | `sm`, `md`, `lg` | `md` |
+| `position` | `bottom-right`, `bottom-left`, `top-right`, `top-left` | `bottom-right` |
+| `offsetX`, `offsetY` | pixels from the corner | `24` |
+| `glow` | `true` or `false` | `true` |
+| `hidden` | `true` or `false`. Hides the button. | `false` |
+| `openByDefault` | `true` or `false`. Opens the chat on page load. | `false` |
+| `icon` | a name from the icon library in the dashboard | chat bubble |
 
-## NudgeConfig
+### `nudge`
 
-```ts
-type NudgeConfig = {
-  enabled?: boolean;     // default false
-  message?: string;      // max 140 chars
-  style?: 'bubble' | 'card' | 'minimal';  // default 'bubble'
-  delay?: number;        // ms before auto-show, default 5000
-  dismissable?: boolean; // default true
-};
-```
+| Field | Values | Notes |
+|---|---|---|
+| `enabled` | `true` or `false` | Off by default. |
+| `message` | text, up to 140 characters | Shown next to the launcher. |
+| `style` | `bubble`, `card`, `minimal` | |
+| `delay` | milliseconds | The dashboard asks for seconds and stores milliseconds. |
+| `dismissable` | `true` or `false` | Shows a close button. |
 
-## QuickChip
+### `preChat`
 
-```ts
-type QuickChip = {
-  text: string;     // max 30 chars — what shows on the chip
-  payload: string;  // max 280 chars — what the AI receives when tapped
-};
-```
+| Field | Values | Notes |
+|---|---|---|
+| `enabled` | `true` or `false` | Off by default. |
+| `fields` | `name`, `email`, `phone`, each set to `off`, `optional` or `required` | Visitors who already gave these details are not asked again. |
+| `askOncePerBrowser` | `true` or `false` | Default `true`. Ask once per browser, not on every visit. |
 
-Array max length: 5.
+## Invalid or missing values
 
-## Conventions
+A value the widget does not recognise is ignored, and the default is used instead. For example, an unknown launcher shape is shown as a circle.
 
-- All color strings must be valid CSS color values. Invalid colors are silently dropped server-side and the widget falls back to defaults.
-- Strings that are empty / whitespace-only are dropped; the widget never sees them.
-- Boolean defaults are conservative — features off unless explicitly enabled.
+## Where the settings are read
 
-## Read flow
-
-```
-Server-side site config
-   ↓
-/api/session/init response.siteConfig
-   ↓
-Widget loads config
-   ↓
-Final config applied (with defaults for any missing fields)
-```
-
-If a field is null at any layer it falls through to widget defaults. So missing dashboard config doesn't break the widget; it just uses sensible defaults.
-
-## Write flow (dashboard → server)
-
-The dashboard Settings page sends config changes to the server via the admin API. Only changed fields are persisted to your site's configuration. Defaults fall back to sensible widget defaults.
-
-## Validation
-
-Schema validation and access control are enforced server-side. Only authorized organization members with site-edit permissions can modify a site's configuration via the `/api/admin/sites/:id/config` endpoint.
+The widget reads these settings when it loads, and again when it restores a saved conversation. A change in the dashboard reaches visitors on their next page load.

@@ -1,79 +1,20 @@
 ---
 title: WebSocket events
-description: Wire protocol between widget and server.
+description: The order in which the widget's events arrive during one visitor request.
 ---
 
-LeFlux uses a single long-lived WebSocket connection. Mostly an implementation detail — the embed handles all of it transparently — but exposed here for advanced integrations.
+This page shows how one visitor request moves through the real-time channel. It is for debugging. The full event list and payloads are on the [WebSocket protocol](/docs/api/websocket/) page.
 
-## Connection
+**The protocol is meant for the widget itself and may change without notice.** To react to conversations from your own systems, use [webhooks](/docs/integrations/webhooks/) or the [JavaScript API](/docs/advanced/programmatic-api/).
 
-URL: `wss://leflux.ai`.
+## One visitor request, in order
 
-Auth: same model as the REST endpoints — the browser's `Origin` header on the upgrade handshake is matched against the allowed-host list. Visitor session id is passed as a query param OR via the first `join_session` event:
+1. The visitor sends a message. The widget posts it to the [REST endpoint](/docs/api/rest/) and gets back an acknowledgement. The reply comes over the socket.
+2. The agent writes its reply. `message_chunk` events carry the text as it is written, and `message_done` closes the reply. A reply that is not streamed arrives as one `message` event.
+3. If the agent needs to act on the page, it sends an `action_plan`. The widget performs the steps in order.
+4. After each step the widget reports back with `action_complete` or `action_error`. The server shares the result with the chat as `action_result` or `action_error`.
+5. When the batch is done, the widget reports it with `sequence_complete`. The agent looks at the new page and decides the next step, or the server ends the task with `task_complete`.
+6. A step that needs the visitor's approval first is shown as a review card. If the visitor says no, the widget stops the task and tells the server with `stop_task`.
+7. If the visitor stops the task, the widget sends `stop_task`, and the server confirms with `task_stopped`.
 
-```
-wss://leflux.ai?sessionId=<uuid>
-```
-
-One socket per session. Server kicks older sockets if a newer one joins the same session room.
-
-## Events — client → server
-
-| Event                    | Payload                                                                       |
-|--------------------------|-------------------------------------------------------------------------------|
-| `join_session`           | `{ sessionId: string }`                                                       |
-| `action_complete`        | `{ sessionId, actionId, result: { success, elementId?, description, error? } }` |
-| `sequence_complete`      | `{ sessionId, result: { success, results: StepResult[] } }`                   |
-| `update_context`         | `{ sessionId, context: { url, title, indexedElements, visibleText, ... } }`   |
-| `continue_task`          | `{ sessionId, context: {...} }` — fires after each action when in iterative mode |
-| `confirmation_response`  | `{ sessionId, confirmed: boolean }`                                           |
-
-## Events — server → client
-
-| Event             | Payload                                                                              |
-|-------------------|--------------------------------------------------------------------------------------|
-| `session_joined`  | `{ sessionId, restored: boolean, history: Message[] }`                               |
-| `message_chunk`   | `{ delta: string, streamId: string, chunkIndex: number }` — streamed text deltas    |
-| `message_done`    | `{ text: string, streamId: string }` — locks in the streaming bubble                |
-| `message`         | `{ text: string, isQuestion?: boolean, isError?: boolean }` — non-streamed message  |
-| `action_plan`     | `{ actions: Action[], message: string?, isSequence?: boolean, useUniversalIndexing: true }` |
-| `ui_block`        | `{ block_type, data, message? }` — rich card to render                              |
-| `confirmation_required` | `{ message, confirm_label, cancel_label }` — high-stakes action gate          |
-| `task_complete`   | `{ summary, message }` — multi-step task ended                                       |
-| `error`           | `{ message }` — surface to visitor                                                   |
-
-## Action shape (in `action_plan`)
-
-Single action:
-
-```json
-{
-  "id": "action-1779723850877",
-  "type": "click_element",
-  "elementId": 19,
-  "description": "submit"
-}
-```
-
-Sequence (multi-step):
-
-```json
-{
-  "type": "execute_generic_sequence",
-  "isSequence": true,
-  "actions": [
-    { "action": "type",  "elementId": 12, "inputData": "Ahmed", "description": "name" },
-    { "action": "type",  "elementId": 13, "inputData": "ahmed@example.com", "description": "email" },
-    { "action": "click", "elementId": 19, "description": "submit" }
-  ]
-}
-```
-
-## Liveness + reconnect
-
-Transport-level ping/pong (roughly every 25s) keeps the connection warm and detects dropped connections. If the WebSocket disconnects, the connection auto-reconnects within a few seconds and the server-side session resumes seamlessly.
-
-## Backpressure
-
-Server enforces a max 30 action_plans per task to prevent runaway loops. The widget enforces a max 5 client-side iteration round-trips per visitor message as defense-in-depth.
-
+Each event carries a `turnId` where it matters, so a late event from an older message is ignored.

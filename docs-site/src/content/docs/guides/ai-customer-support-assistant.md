@@ -17,8 +17,8 @@ Do not rely on the assistant to invent a policy that your site has not published
 
 1. Ask a common question with an answer on your site. Compare the response with the source page.
 2. Ask where to take a specific action, such as contacting your team. Verify the suggested page or link.
-3. Ask for a person. Check that the request appears in the dashboard's **Support** inbox and that an available teammate can reply in the same conversation.
-4. Repeat the request when nobody is available. Check the email follow-up path and confirm your team receives the request.
+3. Ask for a person. Check that the request appears in the dashboard's **Support** inbox and that a teammate can reply in the same conversation.
+4. Test a request when nobody is available, and check what the visitor sees and whether your team gets the request.
 
 The exact outcome depends on your team's availability and the support features in your plan. Check [current plans](/#pricing) for limits and try the flow on your own site before inviting visitors to use it.
 

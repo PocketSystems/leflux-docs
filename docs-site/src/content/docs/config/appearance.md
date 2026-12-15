@@ -1,83 +1,38 @@
 ---
 title: Appearance & layout
-description: Color, layout mode, position, theme detection.
+description: The three layouts, how the colour and fonts are chosen, how the widget follows light and dark pages, and how to lock the layout.
 ---
 
-## Layout modes
+The widget is styled to match your site by itself. Most people only need to pick a layout and, if they want, a colour.
 
-Three options. Pick from **Settings → Appearance → Layout**.
+## Layouts
 
-### Floating bubble
+Pick the layout in **Settings → Layout**.
 
-Default. A round chat button in the corner. Click opens a panel above it. Chat-window is a corner card (`400 × 620px` on desktop, full-screen on mobile).
+| Layout | What it looks like | Suits |
+|---|---|---|
+| **Floating** | A button in the corner. It opens a chat window over the page. | Content, portfolio and blog sites. |
+| **Bottom bar** | An input box docked at the bottom of the page, with suggestions. | SaaS and product sites. |
+| **Side panel** | A full-height drawer on the right. | Docs and app-like sites. |
 
-Best for: marketing sites, portfolios, content sites where the chat is a secondary affordance.
+On a phone, the chat always opens full screen, whichever layout you chose.
 
-### Bottom-bar pill
+On a computer, visitors can switch between layouts from the chat, and their choice is remembered in their browser. To stop this, use **Lock this layout** in **Settings → Layout**. The layout then stays as you set it, and the switch is hidden.
 
-Floating pill at the bottom-center of the viewport. Visible by default, with optional quick-chip suggestions above it. Clicking expands a panel above the pill.
+## Colour
 
-Best for: e-commerce, landing pages, anywhere the chat is a primary engagement surface and you want maximum visibility.
+The colour is set in **Settings → Look**.
 
-### Side-panel drawer
+By default the widget uses your site's brand colour, which it finds on your homepage. Choose a colour only if you want something different. If no colour can be found, the widget uses its default orange.
 
-Right-edge drawer, full viewport height. The host page gets `margin-right` so its content slides over to make room — like a real browser sidebar, not a floating cover.
+## Fonts and background
 
-Best for: docs sites, support portals, app interfaces where the chat is a continuous co-pilot.
+The widget picks up the fonts and the background of your site automatically. You do not need to set them.
 
-You set the default layout per-site from the dashboard, and the widget picks it up on the next visitor session (no re-deploy needed).
+## Light and dark
 
-### Switching layouts on the fly
+The widget looks at the background colour of your page and chooses a dark or light style to match. If the look is wrong on your site, see [Custom themes](/docs/advanced/themes/).
 
-By default, visitors can switch between the three layouts themselves using the icon buttons in the chat header — handy for docking the chat into a side panel or popping it back to a floating bubble. Their choice persists in their browser, so a reload keeps the layout (and open/closed state) they last used.
+## When changes appear
 
-To pin a single layout and hide those buttons, turn on **Lock layout** (Settings → Appearance → Layout). A locked widget always renders the layout you chose and never shows a switcher.
-
-### Mobile
-
-On phones (viewport ≤ 640px) the widget always renders as the **floating bubble**, regardless of the layout you picked — side-panel and bottom-bar are desktop affordances. The launcher opens a full-screen sheet, and the layout switcher is hidden. Your desktop layout choice is untouched.
-
-### Live updates
-
-Saving any widget setting (color, greeting, layout, lock, launcher, …) takes effect on the next page load — the server cache is busted on save, so there's no waiting around for it to propagate.
-
-## Primary color
-
-Drives every accent in the widget — launcher, send button, focus rings, message-bubble brand color, kbd hints.
-
-Three sources, in priority order:
-
-1. **Admin override** (Settings → Appearance → Primary color). Wins everything.
-2. **Crawler-detected** color (during the crawl, the worker samples the host page's palette and picks the dominant brand-feeling hue). Fills in when admin hasn't set one.
-3. **Per-tenant brand color** auto-applied via site-config response.
-
-If nothing's set anywhere the widget falls back to a safe teal — but in practice every active site has either an explicit override or a detected color.
-
-## Greeting
-
-The welcome text shown when the chat first opens. Default: `Hi! How can I help you navigate this site?`. Override per-site in Settings → Greeting.
-
-Plain text. No HTML. Keep it under 80 characters for the cleanest look.
-
-## Position
-
-Where the floating launcher / bottom-bar sits. Options: `bottom-right` (default), `bottom-left`, `top-right`, `top-left`. Side-panel layout ignores this — it always docks to the right edge.
-
-## Typography
-
-The widget auto-inherits typography signals (heading font, body font, button-radius) detected during the crawl. The chat UI mirrors these so it looks "of" your site, not "on top of" it.
-
-You can't override these from the dashboard — they're driven by the crawl. If you change your site's fonts, recrawl to pick up the new signals.
-
-## Dark vs light
-
-The widget picks its theme automatically in two passes:
-
-1. First it reads the OS-level `prefers-color-scheme` media query. If the visitor's OS is set to dark mode, the widget renders dark.
-2. If `prefers-color-scheme` is absent (rare), it falls back to sampling the host page's body background luminance — dark backgrounds (< 0.35 relative luminance) get a dark widget, lighter ones get a light widget.
-
-There's no explicit dark/light toggle in the dashboard — the widget just follows the visitor's environment.
-
-## Per-page customization
-
-There isn't any. The widget is per-site, not per-page. If you need different configs on different pages, register multiple sites and gate the embed snippet by route in your template — that's the supported pattern.
+Changes you save in the dashboard reach visitors when they next load a page.

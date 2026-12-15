@@ -5,21 +5,28 @@ description: What's new in LeFlux.
 
 Reverse chronological. Dates are the date the change landed in production.
 
+## 2026-12-15
 
+### Widget
 
+- **See every step**: When the agent works on your page, a cursor shows where it is and a small pill names the current step.
+- **Stop any time**: Press Stop or Esc, say "stop", or simply click on the page, and the agent lets go at once. Write "continue" and it does only what is left.
+- **Asks before it counts**: Orders, payments, deletions and personal details wait for a clear yes on a review card that shows what is about to be sent, unless the visitor just asked for exactly that step.
+- **Voice input**: Visitors can press the microphone and speak instead of typing.
+- **Much faster tasks**: Several steps now run in one go, so adding three products to a bag takes a few seconds.
+- **Honest results**: The agent reads what your page says after each step, in any language, so a sold out item or a placed order is reported as it happened.
+- **Second questions get sent**: A visitor can send another question through the same form. The same details are never sent twice, and the agent says so.
+- **Forms with several steps**: The agent carries on from one step to the next, and calls the form sent only at the end.
+- **Right button, every time**: When your page changes while the agent is working, it still presses the button it meant to, so "one vase and two bowls" ends with three items in the bag.
 
+### Dashboard
 
+- **Voice switch**: Voice input is on by default. Turn it off under Settings, Voice input.
+- **Form and cart webhooks**: `form.submitted` and `cart.item_added` now also arrive when the agent fills in and sends in one go, with your form's own field names. See [Webhooks](/docs/integrations/webhooks/).
 
+### Docs
 
-
-
-
-
-
-
-
-
-
+- **New guide**: [Watching and stopping the agent](/docs/features/watch-and-control/) explains the pill, the review card and voice input.
 
 ## 2026-10-22
 
@@ -32,11 +39,15 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Enhanced section navigation**: The widget is better at finding relevant page sections, even when headings are phrased differently or include special characters.
 - **Improved button reliability**: Buttons no longer silently fail or send you to the top of the page when they can't find their target.
 
-## 2026-10-21
+### Dashboard
+
+- **Integrations tab**: Add webhook addresses, choose the events you want and send a test from your dashboard.
 
 ### Server
 
-- **Credit alerts**: You'll now get an email when your OpenRouter credit balance is running low, helping you avoid service interruptions.
+- **Webhooks**: On Pro and Enterprise, send leads, conversations and handoffs to your own tools the moment they happen, with signed requests and automatic retries. See [Webhooks](/docs/integrations/webhooks/).
+
+## 2026-10-21
 
 ### Widget
 

@@ -9,7 +9,7 @@ This guide takes you from a site you control to a tested visitor experience. For
 
 ## 1. Connect the site and check its pages
 
-Add your domain in LeFlux, then review the pages available in your site's Knowledge area. Start or refresh the site crawl when your public content has changed. Check that the pages visitors ask about—services, prices, policies, products, or contact details—are present and readable. If information is missing from the source page, update that page before expecting a reliable answer.
+Add your domain in LeFlux, then review the pages available in your site's Knowledge area. Press **Re-scan site** when your public content has changed. Check that the pages visitors ask about (services, prices, policies, products, or contact details) are present and readable. If information is missing from the source page, update that page before expecting a reliable answer.
 
 LeFlux cannot read pages behind a login just because the widget is installed. See [site crawler and knowledge base](/docs/features/crawler/) for how public pages are collected and how to inspect a crawl.
 
@@ -35,6 +35,6 @@ Do not assume an answer or action succeeded solely because the chat said it did.
 
 ## 4. Make the experience fit your site
 
-Use the [dashboard settings](/docs/config/dashboard/) to adjust the widget's appearance, greeting, and allowed hosts. Then test it on desktop and mobile. If it does not appear, start with the [widget loading checklist](/docs/troubleshoot/not-loading/).
+Use the [dashboard settings](/docs/config/dashboard/) to adjust the widget's appearance and greeting. Then test it on desktop and mobile. If it does not appear, start with the [widget loading checklist](/docs/troubleshoot/not-loading/).
 
 Visitors may still need a person for exceptions or sensitive questions. The [customer support assistant guide](/docs/guides/ai-customer-support-assistant/) explains how to test a handoff to your team.

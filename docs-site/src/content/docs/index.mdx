@@ -1,5 +1,5 @@
 ---
-title: LeFlux Docs — AI Chat Widget Setup and Guides
+title: "LeFlux Docs: AI Chat Widget Setup and Guides"
 description: Install LeFlux AI chat on your website, connect public pages, test answers and forms, and set up human support with step-by-step guides.
 template: splash
 hero:
@@ -32,22 +32,22 @@ After you add your site in the dashboard, install one `<script>` tag. LeFlux wor
 
 <CardGrid>
   <Card title="Universal indexing" icon="puzzle">
-    Every interactive element on the page gets a numeric id. The agent references elements by id, not CSS selectors — works on any site without per-tenant rules.
+    Every interactive element on the page gets a numeric id. The agent references elements by id, not CSS selectors, so it works on any site without per-site rules.
   </Card>
   <Card title="Knowledge base" icon="document">
-    A built-in crawler walks your site and builds a knowledge graph. The agent answers from crawled content first, navigates only when needed.
+    A built-in crawler reads your public pages. The agent answers from that content first and sends the visitor to a page only when needed.
   </Card>
   <Card title="Multi-language" icon="translate">
-    Visitor writes in English, Roman Urdu, Hindi, Spanish, Arabic — agent mirrors the language every turn. Detection runs each message, no manual config.
+    The agent replies in the language the visitor writes in. It checks each message, so there is nothing to configure.
   </Card>
   <Card title="Action execution" icon="rocket">
-    Click, type, scroll, navigate, select — five atomic primitives compose into multi-step workflows. SPA-aware (Next.js Link, React Router) so client-side state survives.
+    The agent can click, type, scroll, navigate, and select on the page, and chain those steps into a task. It also handles single-page apps, where the page changes without a full reload.
   </Card>
   <Card title="Form auto-fill" icon="pencil">
-    Helps collect missing details and fill supported forms. Test submission and confirmation on your own site before launch.
+    Asks for missing details and fills supported forms. Test the submission on your own site before you launch.
   </Card>
   <Card title="Three layouts" icon="setting">
-    Floating bubble, bottom-bar pill, dockable side panel — set the default per-site, or let visitors switch from the chat header (lock it if you'd rather not). Always floating on mobile. Live theme follows your brand color.
+    Floating bubble, bottom bar, or side panel. Set the default for each site, or let visitors switch from the chat header. You can lock the layout. Mobile always uses the floating bubble.
   </Card>
 </CardGrid>
 
@@ -61,7 +61,7 @@ The script does not need a token or API key in the page. First, add your site an
 
 ## Works on every platform
 
-Same one line, whatever you built with. We have a guide for each.
+Same one line, whatever you built with. Guides for the common platforms are in the installation section.
 
 <Platforms />
 
@@ -94,12 +94,17 @@ Same one line, whatever you built with. We have a guide for each.
   <LinkCard
     title="How it works under the hood"
     href="/docs/getting-started/how-it-works/"
-    description="Universal indexing, iterative loop, knowledge-base injection, action primitives."
+    description="How the chat reads the page, runs actions, and answers from your content."
   />
   <LinkCard
-    title="Full REST + WebSocket API"
+    title="Developer reference"
     href="/docs/api/rest/"
-    description="For programmatic integrations and custom event piping."
+    description="REST endpoints and the widget configuration fields."
+  />
+  <LinkCard
+    title="Webhooks"
+    href="/docs/integrations/webhooks/"
+    description="Send conversations, leads, and handoffs to your own systems as they happen."
   />
   <LinkCard
     title="Release notes"

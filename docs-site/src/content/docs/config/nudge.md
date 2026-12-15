@@ -1,59 +1,33 @@
 ---
 title: Nudge messages
-description: Proactive tooltip near the launcher that invites the visitor to chat.
+description: A short message next to the chat button that invites visitors to ask a question. Off by default.
 ---
 
-A small floating bubble that appears next to the launcher a few seconds after the page loads. Optional — off by default, turn on for landing pages with engagement goals.
+A nudge is a small message that appears next to the chat button a few seconds after the page loads. It invites visitors to ask a question. It is off by default.
 
 ## When to use it
 
-- **Landing pages** — visitor lands cold, doesn't know they can ask a question. A nudge surfaces the affordance.
-- **Pricing / checkout pages** — proactive "any questions about the plans?" can convert hesitant visitors.
-- **First-time visitor pages** — combined with a session check, you can show the nudge only on the first visit.
+- **Landing pages**, where a visitor may not know they can ask a question.
+- **Pricing and checkout pages**, where a question such as "Any questions about the plans?" can help a hesitant visitor.
 
-## When NOT to use it
+Keep it off on pages with a lot of text, where the message would add clutter.
 
-- **Internal apps / authenticated dashboards** — repeat users don't need a poke.
-- **Dense info pages** — the bubble adds visual noise. Save it for surfaces with breathing room.
+## Set it up
 
-## Configure
+Go to **Settings → Nudge**.
 
-**Settings → Nudge messages** in the dashboard.
+| Setting | What it does |
+|---|---|
+| **Invite visitors to chat** | Turns the nudge on or off. |
+| **Message** | The text of the nudge, up to 140 characters. The default is "Need help finding something?" |
+| **Style** | **Bubble** (a rounded chat bubble), **Card** (a box with a soft shadow), or **Minimal** (one line, no decoration). |
+| **Show after** | How long after the page loads the nudge appears. Set in seconds. |
+| **Dismissable** | Shows a close button, so the visitor can hide the nudge. |
 
-| Field        | What                                                                             |
-|--------------|-----------------------------------------------------------------------------------|
-| Show bubble  | Master on/off toggle.                                                            |
-| Message      | The tooltip text. Keep under 80 characters. Default placeholder: "Hi! Need help finding something?" |
-| Style        | Bubble (rounded chat-bubble shape), Card (soft-shadow rectangle), Minimal (single line, no chrome). |
-| Show after   | Delay in seconds before the bubble auto-appears. Default 5s.                     |
-| Dismissable  | Show an X to close it. Recommended on.                                           |
+## What the visitor can do
 
-## Dismissal cooldown
+- Clicking the nudge opens the chat, not only clicking the launcher.
+- If a visitor closes the nudge, it stays hidden in their browser for 24 hours. A new visit after that brings it back.
+- The nudge hides itself once the chat is open.
 
-Once a visitor dismisses the nudge, the widget stores `leflux:nudgeDismissed` in `localStorage` and won't show the bubble again for 24 hours. This means the same visitor doesn't see the nudge on every page nav.
-
-The cooldown is per-domain (because `localStorage` is per-origin). On a session-isolated visit (incognito, new device) the cooldown resets.
-
-## Click-through
-
-Clicking anywhere on the nudge — not just the launcher — opens the chat. The nudge is its own CTA. This is intentional: visitors who notice the message want to engage with the prompt, not hunt for the launcher button.
-
-## What gets sent to the widget
-
-```json
-{
-  "nudge": {
-    "enabled": true,
-    "message": "Hi! Need help finding something?",
-    "style": "bubble",
-    "delay": 5000,
-    "dismissable": true
-  }
-}
-```
-
-`delay` is in milliseconds (dashboard shows seconds, server stores ms).
-
-## Renders on all layouts
-
-The nudge appears in floating, bottom-bar, and side-panel layouts. (Earlier versions only rendered on floating — fixed in widget release 2026-05-25.)
+The nudge works with all three layouts. See [Appearance & layout](/docs/config/appearance/).

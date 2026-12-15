@@ -1,53 +1,43 @@
 ---
 title: Greeting & branding
-description: Welcome text, assistant name, logo override.
+description: The greeting, the welcome screen styles, the starter questions, and the icon shown in the chat header.
 ---
 
-The first impression. What visitors see when they open the chat for the first time.
+The welcome screen is the first thing a visitor sees when they open the chat.
 
 ## Greeting
 
-The text inside the chat-window before any conversation. Default: `Hey there! 👋 How can I **help** you today?`.
+The greeting is the first line on the welcome screen. Set it in **Settings → Welcome**. It can be up to 200 characters.
 
-Configure in **Settings → Greeting**. Plain text + a single optional `**bold**` markdown span for an accent word. Bold text renders in your primary color.
+If you leave it empty, the widget shows: `Hi! How can I help?`
 
-| Field      | Limits                                                                             |
-|------------|------------------------------------------------------------------------------------|
-| Greeting   | Up to 240 chars. Multi-line allowed. One `**word**` for the accent treatment.     |
+The greeting is one fixed text. It does not change for each visitor, and it is not translated. The agent's replies follow the visitor's language, but the greeting stays as you wrote it. See [Multiple languages](/docs/features/multi-language/).
 
-If no `**bold**` is present, the LAST meaningful word gets the accent automatically. So "Welcome to our store" renders as "Welcome to our **store**".
+## Welcome screen style
 
-## Assistant name
+Choose a style in **Settings → Welcome**:
 
-What the chat header calls the agent. Default: `{Site name} Assistant`. Where `{Site name}` is your domain's display name (auto-derived from the site title during crawl, or override in Settings → Branding).
+| Style | What the visitor sees |
+|---|---|
+| **Minimal** | The greeting with a small spark. This is the default. |
+| **Concierge** | A centred avatar that shows the assistant is online. |
+| **Suggestions** | The greeting, with starter questions. |
+| **Gradient hero** | A bold banner in your brand colour. |
+| **Quick actions** | Starter questions shown as cards. |
 
-Common patterns:
+## Starter questions
 
-- "**Acme** Assistant" — neutral, fits any company
-- "**Aria**" — gives the assistant a name; humanizes the interaction
-- "**Ask Acme**" — call-to-action framing
-- "**Help Bot**" — utility framing
+Starter questions are shown with the **Suggestions** and **Quick actions** styles.
 
-## Logo
+- Write up to four, one per line, under **Settings → Welcome**. They are shown as tappable questions.
+- If you leave them empty, the widget suggests questions based on your site's content.
 
-The square icon shown next to the assistant name in the header.
+## Header and icon
 
-Three sources, in priority order:
+The chat header says **AI assistant**, with a live dot.
 
-1. **Settings → Branding → Logo URL** — paste a public URL to a square image (PNG, SVG, ideally 64×64+).
-2. **Crawled favicon** — if no override, the crawler uses your site's favicon.
-3. **Letter fallback** — first letter of the assistant name, in a primary-color gradient square.
+The icon in the header is your site's own icon, when the widget can find one. Otherwise it shows the first letter of your site's name.
 
-Letter fallback always works, so even a brand-new site has a polished header on day one.
+## Remembering a visitor's name
 
-## Online status
-
-The green dot + "Online" pill under the assistant name shows on every layout. It's always green when the widget is mounted (since the AI is always available). There's no admin control to turn it off — visitors expect this signal, removing it harms trust.
-
-## Per-visitor personalization
-
-The widget remembers a returning visitor's name (collected via ask_user during a form-fill) for 30 days in localStorage. On their next visit, the greeting can address them by name if your prompt template supports it. This is built-in — no admin config needed.
-
-## Localization
-
-The greeting is one fixed string regardless of the visitor's language. The agent reply mirrors the visitor's typed language per turn — but the WELCOME message stays in whatever language you wrote it. If your visitors span multiple language groups, write the greeting in your dominant language; the rest of the conversation auto-adapts.
+If a visitor has given their name, the widget keeps it in their browser for 30 days, so the agent does not ask again. The greeting itself does not use the name.

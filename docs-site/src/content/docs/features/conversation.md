@@ -1,67 +1,34 @@
 ---
-title: AI conversation
-description: Understand how LeFlux uses visitor messages, live page context, crawled site knowledge, streamed replies, and browser actions.
+title: Conversations
+description: How the agent handles a visitor's message, keeps a multi-step task going, and what happens when it cannot finish.
 ---
 
-The agent is powered by a fast frontier LLM. Visitor messages flow through:
+Each message from a visitor goes through the same steps. The agent reads the message, the page the visitor is on, and your site's content. Then it replies in the visitor's language, and if the request needs action on the page, it performs the steps.
 
-1. **Frontend** — visitor types in the chat input, hits Enter.
-2. **WebSocket emit** — message + current page context posted to the server.
-3. **Prompt assembly** — server builds a per-turn prompt: visitor message + page context + Sitemap + Cross-page knowledge + conversation history + a per-iteration state trace.
-4. **LLM call** — server streams the response. Each text chunk relays back to the widget for typewriter-style rendering.
-5. **Action dispatch** — when the LLM returns an action (click, navigate, sequence), the widget executes it and reports the result back.
-6. **Iterate** — server feeds the new context + result into the next LLM call. Up to 30 iterations per task.
+## One message, one turn
 
-## Streaming
+A visitor message starts a turn. The turn may be a simple answer, such as the opening hours from your contact page. It may also be a task with several steps, such as booking an appointment.
 
-Responses stream chunk-by-chunk so visitors see the agent "writing" in real time. Latency to first token is typically under 800ms; full responses average 1.5–3s for short answers.
+For a task, the agent keeps going after each step. It looks at the page again, and decides what comes next. It stops when the task is done and says what it did, when it needs something from the visitor, or when it cannot make progress.
 
-You can't disable streaming today — it's the only mode.
+## When the agent needs something
 
-## Conversation history
+If the agent needs a detail to finish, such as an email address for a form, it asks for it in the chat. The visitor's answer is used to carry on.
 
-Each session keeps a sliding window of the last 50 messages (visitor + assistant + system traces). On every LLM call the prompt includes:
+## Sending a new message
 
-- The first 2 messages (oldest, anchors context)
-- The last 50 (most recent)
+If the visitor sends a new message while the agent is still working, the current task stops and the agent starts on the new message. The visitor can also stop the agent with the Stop button or the Esc key. See [Watching and stopping the agent](/docs/features/watch-and-control/).
 
-Long conversations don't blow the context window. The trim function keeps the prompt bounded.
+## When the agent cannot finish
 
-## Context resets
+The agent will not keep trying forever. If it stops making progress, it says so, and suggests a next step the visitor can take. If your team takes live chats, that next step can be a handoff to a person.
 
-A "task" is a single visitor intent. The server resets per-task state (progress tracker, last-action ID, scroll counts) when:
+The chat shows a short summary when a task ends. If the agent did some of the work, the summary says so.
 
-- Visitor types a new message that doesn't look like an iterative continuation.
-- The current task hits `task_complete` or `abort_workflow`.
-- Iteration cap (30) is reached.
-- Loop guard fires (same click 3x, same nav 2x, scroll-only 3x).
+## Memory within a visit
 
-History persists across tasks — the agent remembers earlier exchanges within the session — but task-scoped state resets so the next intent starts clean.
+The agent keeps the conversation in mind while the visitor stays in the same browser. The conversation is kept in the browser for up to 24 hours. See [Session persistence](/docs/features/sessions/).
 
-## Multi-step tasks
+## Replies appear as they are written
 
-A single visitor message can trigger multiple actions. Example: "fill out the contact form for me with my info":
-
-```
-Iteration 1: action_plan → scroll to contact section
-Iteration 2: ask_user → "What's your name?"
-            (visitor types: Ahmed)
-Iteration 3: ask_user → "Email?"
-            (visitor: ahmed@example.com)
-Iteration 4: ask_user → "Your message?"
-            (visitor: Interested in pricing.)
-Iteration 5: action_plan → type name, type email, type message, click submit
-Iteration 6: task_complete → "Done! Your message was sent."
-```
-
-The visitor sees this as one continuous interaction. The agent decides when to ask, when to execute, when to verify.
-
-## Cancellation
-
-Visitors can cancel a multi-step task at any point by typing "cancel" / "stop" / "ruko" / equivalent in any language. The intent classifier picks this up and routes to abort. The agent confirms ("Okay, cancelled") and the session goes idle.
-
-## Memory across sessions
-
-LeFlux doesn't persist long-term per-visitor memory by default. Each session starts fresh.
-
-If a visitor identifies themselves via a form (name, email, phone), those values land in `user-data-store` (localStorage, 30-day TTL) and the agent will auto-fill the same fields on subsequent forms. This is opt-in per visitor — controlled by your privacy policy.
+Replies appear word by word while the agent writes them. See [Streaming replies](/docs/features/streaming/).

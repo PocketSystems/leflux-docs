@@ -1,84 +1,67 @@
 ---
 title: Widget not loading
-description: First-aid checklist when the launcher doesn't appear.
+description: Checklist for when the chat launcher does not appear on your site.
 ---
 
-You pasted the snippet, reloaded, nothing shows up. Walk through these in order.
+Paste the snippet, reload, and nothing shows up? Work through these checks in order.
 
-## 1. Is the script actually loaded?
+## 1. Is the script on the page?
 
-Open DevTools → Network → filter `leflux`. You should see two requests:
+Open the developer tools, go to the Network tab, and filter for `leflux`.
 
-- `embed.js` (small, ~5 KB) — first thing to land.
-- `leflux-agent.js` (~150 KB gzipped) — main bundle.
+- **No `embed.js` request.** The script tag is not in the page. View the page source and confirm the `<script src="https://leflux.ai/embed.js">` tag is there.
+- **`embed.js` loads but nothing else does.** The site's domain is not set up in LeFlux. Open the `session/init` request. A `host_not_registered` error means the domain is missing from your site's settings. Check the site's primary domain under **Settings → Primary domain**.
 
-Missing both → script tag isn't in your HTML. Check view-source, confirm the `<script src="...embed.js">` actually rendered to the page.
+## 2. Check the console for errors
 
-Missing only `leflux-agent.js` → the site init was rejected. Most common cause: this host isn't in any site's allowed-host list. Add it in **Dashboard → Settings → Allowed hosts**.
+The widget stays quiet on live sites. To see its log lines while you debug, add `data-debug="true"` to the script tag. Remove it when you are done.
 
-## 2. Open the console
-
-Look for `[LeFlux]` log lines.
-
-- `[LeFlux] preview mode — server calls disabled` → you set `data-preview="true"` on the script tag (only expected in dev / visual-testing scenarios).
-- `✅ AI Chat Widget initialized` → widget mounted successfully. If the launcher still isn't visible, jump to step 4.
-- `host_not_registered` → your domain isn't in the site's allowed-host list. Open the dashboard, add the host (the EXACT string from `window.location.host`), save.
-
-## 3. Console errors
+```html
+<script src="https://leflux.ai/embed.js" data-debug="true" async></script>
+```
 
 Look for red errors. Common ones:
 
-- `Failed to fetch https://leflux.ai/api/session/init` → network firewall blocking the API. Whitelist `leflux.ai` in your proxy config.
-- `CSP violation: refused to load <script>` → your Content Security Policy blocks the widget. See [Security model → CSP](/docs/advanced/security/#csp-compatibility).
-- `Uncaught (in promise) TypeError` originating from `leflux-agent.js` → email support at ishaquehassan@digitalhire.com with the full stack trace.
+- **A request to leflux.ai is blocked.** A firewall, proxy, or privacy extension is stopping the request. Allow `leflux.ai`.
+- **A Content Security Policy error.** Your site's CSP blocks the script or the connection. See [Security model](/docs/advanced/security/#csp-compatibility).
+- **Other errors that mention the widget.** Email support at ishaquehassan@digitalhire.com with the full message.
 
-## 4. Launcher is rendered but invisible
+## 3. The launcher is there but hidden
 
-Open DevTools → Elements → search for `ai-chat-widget-container`. Found?
+In the Elements panel, search for `ai-chat-widget-container`.
 
-If yes — the widget mounted but CSS is hiding it. Likely causes:
+- **Not found.** The widget did not start. Go back to steps 1 and 2.
+- **Found.** The widget started, but something hides it. Common causes:
+  - A host CSS rule hides it, such as a print stylesheet or a `display: none !important` rule. Check the computed styles.
+  - A parent element has a `transform` or `filter` style. That can pin the widget to the parent instead of the window. See [Conflicts with host CSS](/docs/troubleshoot/css-conflicts/).
+  - Another element sits above it with a very high `z-index`.
 
-- Host site CSS sets `* { display: none !important }` (rare; some print stylesheets). Inspect computed styles on the container.
-- A parent has `transform` / `filter` that creates a containing block, breaking the widget's fixed-position calc. Try `display: contents` on intermediate wrappers.
-- The launcher's z-index conflicts with a host-site sticky element with z-index > 2147483645. Bump the host's element down.
+## 4. Check the exact domain
 
-## 5. Wrong host in allowed list
+The domain must match the one in your site settings. Watch for these:
 
-The widget validates the EXACT `window.location.host`. Some pitfalls:
+- `www.acme.com` and `acme.com` are treated as the same site.
+- A subdomain such as `app.acme.com` is served by the site registered for `acme.com`, if no other site claims it.
+- Testing from `localhost` does not connect to a live site. Use [preview mode](/docs/install/script-tag/#local-testing) for visual checks.
 
-- `www.acme.com` ≠ `acme.com`. Add both if you support both.
-- Ports matter: `acme.com:3000` ≠ `acme.com`.
-- Subdomains: `app.acme.com` ≠ `acme.com`. Add each subdomain explicitly.
-- IPs: if you're testing via IP (`192.168.x.x`), add the IP to allowed hosts.
+## 5. Clear the cache
 
-## 6. Cache
+The browser may have kept an older copy of the page. Reload without the cache: Ctrl+Shift+R on Windows and Linux, or Cmd+Shift+R on Mac. If you use a CDN, purge the cached copy of the page.
 
-The browser may have cached a previous failed init. Force-reload:
+## 6. Check for duplicate snippets
 
-- Chrome / Edge: Ctrl+Shift+R (Cmd+Shift+R on Mac).
-- Or DevTools → Network tab → check "Disable cache" → reload.
+If the snippet is on the page twice, the second copy does nothing. In the Elements panel, search for `ai-chat-widget-container`. You should see one. If you see more, remove the extra snippet.
 
-Servers may also cache the embed snippet itself if you use a CDN. Purge `/embed.js` from CDN if you recently updated.
+## 7. Check mobile
 
-## 7. Multiple snippets
+If the launcher shows on desktop but not on a phone, try a different corner in **Settings → Launcher**. Some mobile data-saver modes also block third-party scripts. Test in the normal browser mode.
 
-If you pasted the snippet twice (e.g. once in header, once in footer), the widget detects the duplicate and second instance silently no-ops. Open DevTools → Elements → search `ai-chat-widget-container` — there should be exactly ONE. If two, remove one of the snippets.
+## 8. Still broken
 
-## 8. Mobile-only
-
-Check if the widget appears on desktop but not mobile (or vice versa). Causes:
-
-- Mobile viewport too small + chat-window minimum height conflicts with safe-area insets. Open Settings → Appearance → Position and try a different corner.
-- Mobile browser blocks third-party JS (rare; some "data saver" modes). Test in regular mode.
-
-## 9. Still broken
-
-Email support at ishaquehassan@digitalhire.com with:
+Email ishaquehassan@digitalhire.com with:
 
 - Your domain
-- Browser + version
-- Console output (full)
-- Network tab screenshot showing the two requests' status codes
-- A view-source of the page showing the embed snippet
-
-We respond within 24h.
+- Your browser and its version
+- The full console output
+- A screenshot of the Network tab showing the status of the `embed.js` and `leflux-agent.js` requests
+- The part of the page source that contains the snippet

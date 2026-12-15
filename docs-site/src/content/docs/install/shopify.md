@@ -1,43 +1,37 @@
 ---
 title: Shopify
-description: Install LeFlux on a Shopify store via theme code.
+description: Install LeFlux on a Shopify store by adding the script to your theme.
 ---
 
-The cleanest path on Shopify is editing `theme.liquid` directly. Works on every theme.
+The direct route is to add the script to your theme's `theme.liquid` file. It works on any theme.
 
 ## Step-by-step
 
 1. Shopify admin → **Online Store → Themes**.
-2. Find your live theme, click **Actions → Edit code**.
-3. In the file tree open **`layout/theme.liquid`**.
-4. Search for `</body>`. Right above it paste:
+2. On your live theme, choose **Actions → Edit code**.
+3. Open **`layout/theme.liquid`**.
+4. Find `</body>` and paste this line directly above it:
 
    ```html
    <script src="https://leflux.ai/embed.js" async></script>
    ```
 
-5. **Save**.
+5. Click **Save**.
 
-## Don't touch checkout
+Shopify's menu labels can change over time. If they differ, look for the theme code editor and the `theme.liquid` layout file.
 
-Shopify's `checkout.liquid` is locked unless you're on Plus. The widget WILL render on product pages, collection pages, the cart, and any custom pages — but NOT on the native checkout flow. That's intentional and good — you do NOT want a chat widget interfering with payment.
+## What the widget does on the store
 
-If you DO need a chat widget on Plus checkout: pre-install gives you `checkout.liquid` access. Paste the same snippet before `</body>` there too. Add `checkout.shopify.com` (or whatever Shopify's tenant subdomain is for you) to the allowed-host list.
+The widget can open product pages, use quantity and variant pickers, and add items to the cart. It runs in the visitor's browser, so it works from the page the visitor is looking at. For cart actions it uses Shopify's standard cart endpoints (`/cart.js` and `/cart/add.js`) on the same store.
 
-## Theme app extensions (alternative)
+## Checkout
 
-If your theme uses Online Store 2.0 you can install via a **theme app extension** instead of editing code. This is cleaner for theme updates but requires building a Shopify app. For most stores the `theme.liquid` route is simpler and equally durable — Shopify rarely overwrites `theme.liquid` on theme updates.
+The widget is meant for the storefront. Test on product, collection, and cart pages. Whether it appears on checkout depends on your Shopify plan and the checkout settings you have, so check it on your own store.
 
 ## Verifying it works
 
-1. Open your storefront in an incognito window.
-2. The launcher should appear in the corner you configured.
-3. Ask: "show me bestsellers" — agent should crawl-search the term and navigate / list products.
+1. Open your store in a private (incognito) window.
+2. The launcher should appear in your chosen corner.
+3. Ask for something in your catalogue, such as "show me your bestsellers", and check that the reply and any navigation match your store.
 
-## Cart-aware actions
-
-The widget can fill quantity selectors, click variant pickers, and add items to cart — it operates on whatever the visitor sees. There's no Shopify-specific API call; the agent uses Shopify's own DOM buttons. Works on any theme.
-
-## Custom apps + token guard
-
-If you embed in a custom app frame (Shopify admin custom apps): allowed-host list must include the custom-app iframe origin, not just your storefront. Check the embedding iframe's `window.location.host` and add that exact string to your dashboard.
+If the launcher does not appear, see [Widget not loading](/docs/troubleshoot/not-loading/).

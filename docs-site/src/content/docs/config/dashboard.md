@@ -1,60 +1,43 @@
 ---
 title: Dashboard overview
-description: Tour of every panel in the LeFlux dashboard.
+description: The tabs for each site and the sections under Settings, and where to find each setting in this guide.
 ---
 
-The LeFlux dashboard at [leflux.ai](https://leflux.ai) is where you configure every aspect of your widget — appearance, behavior, allowed hosts, crawled knowledge.
+Each site has its own page in the dashboard, with these tabs:
 
-## Top-level layout
+| Tab | What it is for |
+|---|---|
+| **Overview** | A summary of the site. |
+| **AI** | How the agent introduces itself, the voice it answers in, what it knows beyond your pages, and where it may take visitors. |
+| **Knowledge** | Every page the agent has read. Open one to hide it from answers or correct what it says. |
+| **Components** | The repeated blocks found on your site, such as pricing tables and FAQs, each listed once. |
+| **Sessions** | Every visitor conversation on this site, newest first. Open one to read it. |
+| **Support** | Chats handed to your team, and email threads from visitors who left. |
+| **Integrations** | Connections to your own tools, such as webhooks. |
+| **Settings** | The widget's look and behaviour. |
 
-| Section          | What it does                                                                  |
-|------------------|--------------------------------------------------------------------------------|
-| **Sites**        | List of every site in your org. Each site has its own token, theme, crawl, allowed hosts. |
-| **Site detail**  | Per-site control: settings, crawl runs, sessions, activity, install snippet.  |
-| **Settings**     | Account-level: profile, billing, team members.                                |
+## Settings
 
-## Site detail tabs
+Under **Settings**, the sections are:
 
-When you click into a site you see five tabs:
+| Section | What you set | Guide |
+|---|---|---|
+| **Layout** | Where the chat sits on your site, and whether visitors can change it. | [Appearance & layout](/docs/config/appearance/) |
+| **Look** | The colour of the widget. | [Appearance & layout](/docs/config/appearance/) |
+| **Welcome** | The greeting and the welcome screen, with starter questions. | [Greeting & branding](/docs/config/greeting/) |
+| **Ask before chatting** | An optional form for name, email and phone before the chat starts. | [Config schema](/docs/api/config-schema/) |
+| **Voice input** | Whether visitors can use the microphone in the chat box. | [Watching and stopping the agent](/docs/features/watch-and-control/) |
+| **Launcher** | The chat button: its shape, size, corner and icon. | [Launcher button](/docs/config/launcher/) |
+| **Nudge** | A short message next to the chat button. | [Nudge messages](/docs/config/nudge/) |
+| **Primary domain** | The domain your site uses. | [Allowed hosts](/docs/config/allowed-hosts/) |
+| **Where it runs** | The domains the widget is allowed on. They follow your primary domain. | [Allowed hosts](/docs/config/allowed-hosts/) |
+| **Transfer ownership** | Moves the site to another account. | |
+| **Delete this site** | Deletes the site. | |
 
-### Overview
+## Installing the widget
 
-Snapshot of: page count crawled, total sessions, last crawl run, current widget config. The "Install snippet" block lives here too — copy-paste ready.
+The install code is a plain script tag, with no secret or token in it. Add it to your pages, using the guide for your platform. See [Script tag](/docs/install/script-tag/).
 
-### Settings
+## When changes appear
 
-Where you actually configure the widget. Eight subsections:
-
-- [Appearance & layout](/docs/config/appearance/) — primary color, layout (floating/bottom-bar/side-panel), greeting, position.
-- [Launcher button](/docs/config/launcher/) — shape, size, icon, position offset, glow toggle.
-- [Nudge messages](/docs/config/nudge/) — optional proactive tooltip near the launcher.
-- [Quick chips](/docs/config/quick-chips/) — preset prompts shown above the input.
-- [Greeting & branding](/docs/config/greeting/) — welcome text + assistant name + logo override.
-- [Allowed hosts](/docs/config/allowed-hosts/) — domains where this token can mount.
-- **Crawler** — recrawl schedule + page cap + ignored paths.
-- **Danger zone** — delete site (irreversible — wipes sessions, crawl data, and tokens).
-
-### Site Scan
-
-Runs the crawler against your domain. Shows live progress (pages walked, found, extracted). Re-running replaces the previous crawl. Schedule recurring crawls if your content changes often.
-
-### Sessions
-
-Every visitor session against this site. Click into one to see the full conversation: visitor messages, assistant replies, actions emitted, results.
-
-### Activity
-
-High-level feed across sessions: what visitors typically ask, where they navigate, where they bounce. Useful for spotting common questions you could answer better in your knowledge base.
-
-## Per-site vs account-level
-
-- **Per-site config** (color, layout, nudge, greeting): saved server-side per site. The server forwards the config to the widget on every `/api/session/init` call.
-- **Account config** (email, profile, billing): saved on the user doc. Doesn't affect the widget directly.
-
-## Live theme
-
-Theme changes are LIVE — save in the dashboard, reload your site, the widget reflects the change without rebuilding anything. There's no caching layer in between (other than the visitor's browser cache, which expires hourly).
-
-## Sandbox preview
-
-Settings → Appearance has a live widget preview. Changes there don't save until you click **Save**, so you can experiment freely.
+Changes you save reach visitors when they next load a page.

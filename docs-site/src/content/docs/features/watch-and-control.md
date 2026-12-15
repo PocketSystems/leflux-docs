@@ -9,39 +9,43 @@ When the agent acts on your page, the visitor can follow every step, stop it at 
 
 - A cursor moves to the element the agent is about to use, with a highlight around it.
 - A small status pill names the current step and has a **Stop** button.
-- On a phone, the chat steps aside to show the page and comes back with the answer.
+- On a phone, the chat steps aside to show the page and comes back with the answer. The visitor can tap a button to see the page underneath at any time.
 
-The pill speaks the visitor's language. If the visitor prefers reduced motion, the movement is replaced by simple fades.
+The pill speaks the visitor's language. If the visitor prefers reduced motion, the cursor moves without gliding, and the animations are turned off.
 
 ## Stopping and taking over
 
 Any of these stops the agent before its next step:
 
 - the **Stop** button on the pill
-- the **Esc** key
+- the **Esc** key, unless the visitor is typing in a field on the page
 - typing or saying "stop"
 - sending a new message
 - clicking or typing on the page
 
-After a stop, the visitor can write "continue". The agent does only the steps that are left.
+Scrolling and moving the mouse do not stop it. Once the agent has stopped, the visitor can write "continue", and it carries on from where it stopped. The agent decides from the visitor's words whether that is what they mean.
 
 ## When it asks first
 
 The agent shows a review card with the details it is about to send, and waits for a yes, before it:
 
-- places an order or makes a payment
+- places an order, pays, or subscribes to a paid plan
 - sends a form with the visitor's personal details
 - sends a message, review or comment in the visitor's name
 - deletes or cancels something
-- changes the visitor's account
+- logs the visitor out, or changes their password or email
 
-It skips the card when the visitor has just asked for exactly that step, such as "send it". For a payment, this counts only if they said it on the page that shows the total.
+The card has a Yes button and a Not now button. While the card is showing, Esc means Not now.
+
+The agent skips the card when the visitor has just asked for exactly that step, such as "send it". For a payment, this counts only if they said it on the same page as the button.
 
 Searching, opening pages, filling in fields and adding to a cart do not need a review.
 
 ## Voice input
 
-Visitors can press the microphone in the chat box and speak instead of typing. It is on by default. To turn it off, go to **Settings** and switch off **Voice input**.
+Visitors can press the microphone in the chat box and speak instead of typing. It is on by default.
+
+Site owners can turn it off in the dashboard: go to **Settings**, then **Voice input**. Visitors cannot change this setting.
 
 The microphone appears only on secure (HTTPS) pages, in browsers that support speech recognition. The visitor has to press it first. After a spoken question it keeps listening for "stop" until the agent is done, and the chat box shows that it is listening.
 

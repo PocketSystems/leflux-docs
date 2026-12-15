@@ -13,7 +13,7 @@ npm run dev
 # → http://localhost:4321/docs/
 ```
 
-Edit any `.md` / `.mdx` under `src/content/docs/` — Astro hot-reloads.
+Edit any `.md` or `.mdx` file under `src/content/docs/`. Astro reloads the page automatically.
 
 ## Build + preview
 
@@ -64,14 +64,7 @@ docs-site/
 
 ## Deploy
 
-Automatic via `.github/workflows/deploy.yml`:
-
-1. Push to `main`
-2. CI runs `cd docs-site && npm ci && npm run build`
-3. Rsync `dist/` → server `/var/www/leflux/docs-site/`
-4. nginx serves the new files instantly (HTML is no-cache)
-
-No manual deploy step. Edits land live within ~2 minutes of push.
+The workflow at `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies, runs `npm run build`, and publishes the static output. No manual step is needed.
 
 ## Theme
 
@@ -81,4 +74,4 @@ Dark + light mode automatic via Starlight's built-in theme switcher (top right).
 
 ## Search
 
-Powered by [Pagefind](https://pagefind.app/) — generated at build time across the docs. The search modal opens via `Cmd-K` / `Ctrl-K`.
+Powered by [Pagefind](https://pagefind.app/), generated at build time across the docs. The search window opens with `Cmd-K` or `Ctrl-K`.
