@@ -34,7 +34,7 @@ Add your site in the dashboard, then install the widget:
 
 The script does not need a public API key. Your domain and allowed hosts must be configured in the dashboard first. See the [installation and testing guide](https://leflux.ai/docs/guides/ai-chat-for-website/).
 
-## Works on every platform
+## Works with common platforms
 
 Same one line, whatever you built with.
 
@@ -44,13 +44,11 @@ Same one line, whatever you built with.
 ![Framer](https://img.shields.io/badge/Framer-0055FF?style=flat-square&logo=framer&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-149ECA?style=flat-square&logo=react&logoColor=white)
-![Squarespace](https://img.shields.io/badge/Squarespace-000000?style=flat-square&logo=squarespace&logoColor=white)
-![Wix](https://img.shields.io/badge/Wix-000000?style=flat-square&logo=wix&logoColor=white)
 ![HTML5](https://img.shields.io/badge/Plain%20HTML-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![Astro](https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)
 ![Vue](https://img.shields.io/badge/Vue%20%2F%20Nuxt-42B883?style=flat-square&logo=vuedotjs&logoColor=white)
 
-Plus any custom stack. Find the install guides in the [docs](https://leflux.ai/docs/).
+Any other site that lets you add a script tag works too. Find the install guides in the [docs](https://leflux.ai/docs/).
 
 ## What it does
 
@@ -73,7 +71,7 @@ npm install
 npm run dev
 ```
 
-The docs build and deploy automatically on every push to `main`.
+Pushes to `main` build the site and publish it with the workflow in `.github/workflows/deploy.yml`.
 
 ## Found a bug or have a feature request?
 

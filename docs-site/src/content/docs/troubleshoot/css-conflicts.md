@@ -1,23 +1,15 @@
 ---
 title: Conflicts with host CSS
-description: When the widget breaks your site's layout, or vice versa.
+description: When your site's CSS changes the widget, or the widget affects your layout.
 ---
 
-LeFlux runs in a shadow root specifically so CSS doesn't leak in either direction. In practice the isolation is ~99% solid; here are the 1% gotchas.
+The widget draws inside a shadow root, so most of your site's CSS cannot reach it, and the widget's CSS does not reach your page. A few properties still pass through, and those cause most of the issues below.
 
-## Host site CSS leaking INTO the widget
+## Your CSS changing the widget text
 
-Shadow DOM blocks all CSS by default. The only things that cross the boundary are:
-
-- **Inherited CSS properties** — `color`, `font-family`, `line-height`, etc inherit from the host element.
-- **CSS custom properties** — `--leflux-primary` and friends inherit from the host.
-- **The `:host()` selector** — CSS targeting `ai-chat-widget-container` from the outside works.
-
-If your widget text looks wrong:
+Inherited properties such as `color`, `font-family`, and `line-height` pass into the widget from its container. If the widget's text looks wrong, reset them on the container. Try this only if the problem remains:
 
 ```css
-/* Reset inherited typography at the widget host */
-ai-chat-widget,
 #ai-chat-widget-container {
   font-family: initial;
   color: initial;
@@ -25,57 +17,45 @@ ai-chat-widget,
 }
 ```
 
-(Most sites don't need this; it's a last resort.)
+## Z-index
 
-## Widget CSS leaking OUT to host
+The widget uses a very high z-index, `2147483646`. An element on your page with `2147483647` can sit above it. Lower that element's z-index.
 
-Doesn't happen. Widget styles are scoped to its shadow root. If you see widget styles affecting your site, something else is going on.
+## Parent elements that change the position
 
-## Z-index conflicts
+The chat panel uses `position: fixed` to stay on the screen. If a parent of `#ai-chat-widget-container` has a `transform`, `filter`, `will-change: transform`, or `contain: paint` style, the browser pins the panel to that parent instead of the window.
 
-The widget uses `z-index: 2147483646` (one less than max-int) so it sits on top of basically anything. If a host element with `z-index: 2147483647` exists, it can occlude the widget. Lower that element's z-index or accept that the widget will be hidden under it.
-
-## Position / transform on ancestors
-
-The widget's chat-window uses `position: fixed` to attach to the viewport. If any ancestor of `#ai-chat-widget-container` has `transform` / `filter` / `will-change: transform` / `contain: paint`, those create a NEW containing block for fixed descendants — the widget will pin to the ANCESTOR'S bounds instead of the viewport.
-
-Check ancestor styles:
+Check the parents in the console:
 
 ```js
 const host = document.getElementById('ai-chat-widget-container');
 let n = host.parentElement;
 while (n) {
   const cs = getComputedStyle(n);
-  if (cs.transform !== 'none' || cs.filter !== 'none' || cs.willChange !== 'auto') {
-    console.warn('containing block trap:', n);
+  if (cs.transform !== 'none' || cs.filter !== 'none' || cs.willChange !== 'auto' || cs.contain.includes('paint')) {
+    console.warn('Parent that changes fixed positioning:', n);
   }
   n = n.parentElement;
 }
 ```
 
-Fix: move `#ai-chat-widget-container` to be a direct child of `<body>`. Either:
+To fix it, move the container to be a direct child of `<body>`:
 
-1. Reposition the script tag so embed.js mounts directly under body.
-2. Or use JS after mount: `document.body.appendChild(document.getElementById('ai-chat-widget-container'))`.
+```js
+document.body.appendChild(document.getElementById('ai-chat-widget-container'));
+```
 
-## Host scroll vs widget scroll
+## Scrolling the page instead of the chat
 
-The widget's messages list has its own scroll context. Scrolling inside the panel should NOT scroll the host page. If you see host page scrolling when you wheel inside the chat:
+Wheel scrolling inside the chat should scroll only the chat. If the page scrolls instead, a smooth-scroll library is taking over the wheel events. See [Smooth-scroll libraries](/docs/troubleshoot/smooth-scroll/).
 
-- A smooth-scroll library (Lenis, ScrollSmoother) is hijacking wheel events. See [Smooth-scroll troubleshooting](/docs/troubleshoot/smooth-scroll/).
-- Or your host page CSS sets `overscroll-behavior: contain` on a parent that breaks the widget's own contain rule. Unset it.
+## Cookie banners and overlays
 
-## Cookie banners / GDPR overlays
+Cookie banners often sit high on the page and can cover the launcher. Hide the banner while the chat is open, or move the launcher to another corner in **Settings → Launcher**.
 
-These typically use `position: fixed; z-index: 99999`. Lower than the widget's max-int z-index, so the widget renders ON TOP of them. Some banners block clicks site-wide via a backdrop — the widget's actions can still fire (they bypass coordinate hit-testing) but visitors might see the banner covering the widget visually.
+## Print styles
 
-Fix: hide the cookie banner while the widget chat is open, or vice versa, via your banner library's API.
-
-## Print stylesheets
-
-Some sites set `@media print { * { display: none } }` to hide everything but the article body. The widget gets hidden too — usually fine, since visitors rarely print mid-chat.
-
-If you want to keep the widget visible in print previews:
+Some sites hide everything except the article when printed, which also hides the widget. This is usually fine. To keep the launcher visible in print, add:
 
 ```css
 @media print {
@@ -83,10 +63,10 @@ If you want to keep the widget visible in print previews:
 }
 ```
 
-## SVG / icon font conflicts
+## Swipe and touch libraries
 
-The widget bundles its own SVG icons inline. Doesn't depend on FontAwesome / Material Icons / etc. Your icon font shouldn't affect the widget, but if your CSS injects icon fonts globally via `@font-face` it can paint emoji-like artifacts on the widget's text. Scope your `@font-face` declarations to specific selectors.
+If a swipe library on your page stops touch scrolling inside the chat, exclude the chat container from that library.
 
-## Touch events on mobile
+## Widget styles leaking out
 
-If you have a swipe-to-dismiss library on the body, it may interfere with the widget's touch handling. The widget calls `stopPropagation` on touchmove inside the chat panel; if your library also captures at the root and ignores propagation, conflicts arise. Most modern swipe libs (swiper.js, hammer.js) cooperate fine.
+The widget's styles stay inside its shadow root. If your page changes after the widget loads, the cause is usually another script or stylesheet on the page. Check the page's own styles first.

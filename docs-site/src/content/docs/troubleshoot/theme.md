@@ -1,93 +1,38 @@
 ---
-title: Theme / color issues
-description: When the widget's colors don't match what you configured.
+title: Theme and colour issues
+description: When the widget's colours do not match what you set, and how to check why.
 ---
 
-The most common report: "I set the primary color to blue but the widget is still teal". Here's the priority chain + how to debug it.
+The most common report is "I set the colour to blue, but the widget is still orange." The colour the widget uses comes from one of these sources, in this order:
 
-## Priority chain
+1. **Your setting.** Set the colour in the site's **Settings → Look**. This wins over everything else.
+2. **The colour found on your site.** The crawler samples the main colour from your pages and uses it when you have not set one.
+3. **The LeFlux default.** If neither is set, the widget uses its default orange, `#F14E0A`.
 
-Three sources, highest wins:
+## Check the saved colour
 
-1. **Admin override** (Dashboard → Settings → Appearance → Primary color). Wins everything.
-2. **Crawler-detected color** (auto-sampled from your live site during crawl).
-3. **Per-tenant default** (rare — set during onboarding by support).
+1. Open the site's **Settings → Look**.
+2. Confirm the colour shown is the one you expect, then save again.
+3. Reload your page. The widget reads the saved colour when it starts.
 
-If all three are unset, the widget falls back to a safe teal (`#0d9488`) as a last-resort safety so CSS never gets an invalid `--leflux-primary` value.
+If the value does not stick, check the browser console for an error when you save, and try again.
 
-## Debugging
+## Colour detected from your site is wrong
 
-### Is the override actually saved?
+The crawler picks the most common brand-like colour on your pages. Large dark or grey areas can make it pick the wrong colour. Set the colour in **Settings → Look** to override it.
 
-1. Dashboard → Settings → Appearance.
-2. Check the Primary color value field. Confirm it's the color you expect.
-3. Save again.
-4. Verify via the API: `GET /api/session/init` response should have `siteConfig.primaryColor` matching.
+## Dark or light theme is wrong
 
-If the value isn't saved, it's a dashboard issue — check console for save errors.
+The widget chooses a dark or light look from your page's background colour. A near-white page gets the light look, and a near-black page gets the dark look. If the wrong look appears, check the background colour of your page's body.
 
-### Is the value being received by the widget?
+## Your site's CSS changes the widget
 
-In DevTools console on your site:
+The widget is inside a shadow root, so most of your CSS cannot reach it. A rule that targets `#ai-chat-widget-container` directly, or sets an inline style on it, can still change it. Search your CSS and templates for that selector and remove it. See [Conflicts with host CSS](/docs/troubleshoot/css-conflicts/).
 
-```js
-fetch('https://leflux.ai/api/session/init', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ siteHost: location.host, pageUrl: location.href })
-}).then(r => r.json()).then(d => console.log(d.siteConfig));
-```
+## Changes not showing
 
-Inspect `primaryColor` in the response. If it's null / wrong, the issue is server-side.
+After you save a new colour, a visitor who already has the page open keeps the old colour until they reload. Reload your own page to see the change.
 
-### Is the widget applying the value?
+## Different colours on different pages
 
-In DevTools, inspect the widget's shadow host:
-
-```js
-const host = document.getElementById('ai-chat-widget-container');
-getComputedStyle(host).getPropertyValue('--leflux-primary');
-```
-
-This should return your hex value. If it returns the safe teal default, the value got dropped — most likely because it failed CSS-color validation (e.g. it was the string `"null"` from a bad save).
-
-### Is the value being overridden by host site CSS?
-
-The widget is in a shadow root so host CSS shouldn't leak. But `--leflux-primary` is a CSS variable inherited from the host element — if you set it on `#ai-chat-widget-container` (via host CSS) it WILL override.
-
-Check host CSS for any rule targeting `#ai-chat-widget-container` or `ai-chat-widget` — that takes priority by design.
-
-## Color not detecting on crawl
-
-The crawler samples the host page's palette and picks the dominant brand-feeling hue. If the auto-detected color is wrong:
-
-- Your site has too much grey / black chrome (logo + dark sections dominate the palette).
-- Your accent color is too low-saturation or too rare in the rendered page.
-
-Fix: just set the admin override in the dashboard. It wins regardless.
-
-## Theme dark / light auto-detect mismatched
-
-The widget reads the host page's `body` background-color brightness and picks dark vs light theme. If your site has a near-white background it picks light; near-black it picks dark.
-
-To force one:
-
-```css
-#ai-chat-widget-container { color-scheme: dark; }
-```
-
-Set this on the host page CSS — the widget reads `color-scheme` on its container.
-
-## Inline `style` attribute on the host
-
-If your site dynamically sets inline styles on `#ai-chat-widget-container` (some site templates do this), those override the widget's own styles. Usually unintentional — check your site code for any rule that targets the container's `style` attribute and remove it.
-
-## After-deploy stale theme
-
-After saving theme changes in the dashboard, the widget pulls the new config on the NEXT `/api/session/init` call. Visitors with an in-flight session keep the old theme until they reload.
-
-To force-refresh: hard-reload the page (Ctrl+Shift+R). The init call gets fresh config.
-
-## Per-page color overrides
-
-Not supported. The widget is per-site, not per-page. If you genuinely need different colors on different sub-paths, register multiple sites and gate the embed snippet by route.
+Not supported. The widget uses one look for the whole site.

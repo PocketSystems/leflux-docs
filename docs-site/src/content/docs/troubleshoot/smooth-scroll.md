@@ -1,131 +1,56 @@
 ---
 title: Smooth-scroll libraries (Lenis, GSAP)
-description: When your site's smooth scroll hijacks the widget's scroll.
+description: When your site's smooth-scroll library scrolls the page instead of the chat.
 ---
 
-Lenis, GSAP ScrollSmoother, locomotive-scroll — all override native wheel scroll at the document level. By default they hijack EVERY wheel event, including those inside the chat panel. Visitor wheel-scrolls inside the chat → host page scrolls instead of the chat.
-
-LeFlux handles this automatically in most cases. When it doesn't, here's how to debug + fix.
+Smooth-scroll libraries such as Lenis, GSAP ScrollSmoother, and locomotive-scroll take over the mouse wheel for the whole page. Without a fix, wheel scrolling inside the chat can move the page behind it instead.
 
 ## What the widget does
 
-On mount, the widget:
+When it starts, the widget:
 
-1. Adds `data-lenis-prevent`, `data-lenis-prevent-wheel`, `data-lenis-prevent-touch` to its shadow host. Lenis 1.x respects these attributes and skips its hijack for events whose target is inside the marked subtree.
-2. Adds a `wheel` listener at the WINDOW with capture phase that calls `stopPropagation` when the event originates inside the shadow root. This stops Lenis (and any other window-level hijack) from advancing host scroll for events that should land on the chat.
+1. Marks its container with `data-lenis-prevent` and `data-lenis-prevent-wheel`. Lenis reads these attributes and leaves wheel events inside that container alone.
+2. Adds a window-level wheel listener that stops wheel events inside the chat from reaching other listeners. The chat still scrolls normally.
 
-## When it still breaks
+In most cases this is enough. If it is not, try the fixes below.
 
-If your smooth-scroll library:
+## Fix 1: tell the library to skip the chat
 
-- Is older than Lenis 1.0 (doesn't check `data-lenis-prevent`)
-- Listens with `passive: false` and prevents default itself before our `stopPropagation` lands
-- Uses a custom wheel-to-scroll driver that bypasses standard events
-
-…then the widget's default isolation isn't enough.
-
-## Fix 1 — Tell the library to skip the widget
-
-Most smooth-scroll libs have an "exclude" config. Add the widget's shadow host:
+For Lenis, pass a `prevent` function:
 
 ```js
-// Lenis 1.x
 const lenis = new Lenis({
   prevent: (node) => node.closest && node.closest('#ai-chat-widget-container'),
 });
-
-// locomotive-scroll
-const scroll = new LocomotiveScroll({
-  multiplier: 1,
-  // locomotive doesn't have first-class shadow DOM skip; use this CSS:
-});
 ```
 
-For locomotive (no JS escape hatch), use the CSS approach below.
+Other libraries have a similar exclude option. Check their documentation.
 
-## Fix 2 — CSS overscroll-behavior
+## Fix 2: stop the chat from passing scroll to the page
 
-Force the chat-messages list to fully contain its scroll:
+While the chat is open, stop smooth scrolling and start it again when the chat closes. This needs your smooth-scroll instance to be available on `window`:
 
 ```js
-window.addEventListener('leflux:ready', () => {
-  const host = document.getElementById('ai-chat-widget-container');
-  const style = document.createElement('style');
-  style.textContent = `
-    .chat-messages {
-      overscroll-behavior: contain !important;
-      -webkit-overflow-scrolling: touch !important;
-    }
-  `;
-  host.shadowRoot.appendChild(style);
-});
+window.addEventListener('leflux:open', () => window.lenis?.stop());
+window.addEventListener('leflux:close', () => window.lenis?.start());
 ```
 
-This stops scroll from chaining to the host page when the messages list hits its top / bottom boundaries. Already on by default in the widget; you can re-apply with `!important` if your smooth-scroll lib's CSS is overriding it.
+## Fix 3: check for overridden overscroll rules
 
-## Fix 3 — Disable smooth scroll when chat is docked
+The chat's scrolling areas already set `overscroll-behavior: contain`. If your site's CSS overrides it on a parent of the chat, the scroll can pass through to the page. Remove that override for the chat container.
 
-A nuclear option for the side-panel layout: when the chat is docked, fully disable Lenis so the visitor's wheel ONLY scrolls the chat.
+## Touch devices
 
-```js
-window.addEventListener('leflux:open', () => { window.lenis?.stop(); });
-window.addEventListener('leflux:close', () => { window.lenis?.start(); });
-```
+On phones, the chat uses the device's own scrolling. Check that your page's CSS does not turn off momentum scrolling on the chat container, and that your meta viewport tag matches your layout.
 
-Requires that you exposed your Lenis instance on `window.lenis`. Adjust the path for your setup.
+## Check the fix
 
-## Fix 4 — Lock body scroll when chat is docked
-
-Even more aggressive. While the chat is docked, set `position: fixed` on the body so there's no scrollable area for Lenis to advance:
+Open the developer console on your page and run:
 
 ```js
-window.addEventListener('leflux:dock', () => {
-  document.body.style.position = 'fixed';
-  document.body.style.width = '100%';
-  document.body.style.top = `-${window.scrollY}px`;
-});
-window.addEventListener('leflux:undock', () => {
-  const y = parseInt(document.body.style.top || '0') * -1;
-  document.body.style.position = '';
-  document.body.style.top = '';
-  window.scrollTo(0, y);
-});
-```
-
-(The widget's `_applyHostSidebarSpacing` used to do this internally; we removed it because some hosts had stale-lock issues. You can opt-in via this snippet.)
-
-## Touch-only smooth scroll
-
-iOS Safari has its own momentum scroll separate from Lenis. The widget's `-webkit-overflow-scrolling: touch` already enables momentum inside the chat. If touch scroll inside the panel feels weird, check:
-
-- Your CSS isn't setting `-webkit-overflow-scrolling: auto` globally.
-- Your `<meta name="viewport">` includes `viewport-fit=cover` if you use `safe-area-inset-*`.
-
-## Verifying the fix
-
-Open DevTools console:
-
-```js
-// Should be true on a fresh widget mount:
-document.getElementById('ai-chat-widget-container').hasAttribute('data-lenis-prevent');
-
-// While scrolling inside the chat, watch:
-//   - window.scrollY should NOT change
-//   - chatMessages.scrollTop should change
 const host = document.getElementById('ai-chat-widget-container');
-const msgs = host.shadowRoot.getElementById('chat-messages');
-setInterval(() => console.log('body:', window.scrollY, 'chat:', msgs.scrollTop), 200);
+const messages = host.shadowRoot.getElementById('chat-messages');
+setInterval(() => console.log('page:', window.scrollY, 'chat:', messages.scrollTop), 500);
 ```
 
-Wheel inside the chat. If body advances, the isolation broke — try Fix 1 or 3 above.
-
-## Tested with
-
-| Library                  | Version  | Works out of the box?                              |
-|--------------------------|----------|----------------------------------------------------|
-| Lenis                    | 1.0+     | Yes (via `data-lenis-prevent`).                    |
-| Lenis                    | <1.0     | Needs Fix 1 (prevent function).                    |
-| GSAP ScrollSmoother      | 3.11+    | Yes (via stopPropagation isolation).               |
-| locomotive-scroll        | 4.x      | Needs Fix 2 (CSS overscroll-behavior).             |
-| `framer-motion` scroll   | any      | Yes.                                                |
-| Native CSS smooth scroll | n/a      | Yes (browser handles it correctly).                |
+Open the chat, then scroll with the wheel inside it. The chat value should change and the page value should stay the same. If the page moves, try Fix 1 or Fix 2.

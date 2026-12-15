@@ -1,13 +1,17 @@
 ---
 title: Custom integrations
-description: Vue, Angular, Svelte, vanilla SPA, mobile WebViews, anywhere with a window object.
+description: Add LeFlux to Vue, Angular, Svelte, other single-page apps, and server-rendered sites with the same script tag.
 ---
 
-LeFlux is framework-agnostic. If your stack runs in a browser and supports a `<script>` tag (or its equivalent), it works. The same one-line snippet — no tokens, no keys — works everywhere because the LeFlux server identifies your site via the browser's `Origin` header.
+LeFlux works in any site that runs in a browser and lets you add a `<script>` tag. Use the same line everywhere. It needs no token or key, because the widget finds your site from the domain it runs on.
+
+```html
+<script src="https://leflux.ai/embed.js" async></script>
+```
 
 ## Vue
 
-In `index.html`:
+In `index.html`, add the script before `</body>`:
 
 ```html
 <body>
@@ -16,11 +20,9 @@ In `index.html`:
 </body>
 ```
 
-Or via a Vue component using `useScriptTag` from VueUse if you prefer programmatic loading.
-
 ## Angular
 
-In `index.html`:
+In `src/index.html`, add the script before `</body>`:
 
 ```html
 <body>
@@ -29,25 +31,22 @@ In `index.html`:
 </body>
 ```
 
-If you need to load it dynamically inside an Angular service:
+To load it from code instead, add a script element once, after your app starts:
 
 ```ts
-@Injectable({ providedIn: 'root' })
-export class LefluxLoader {
-  load() {
-    if (document.getElementById('leflux-embed')) return;
-    const s = document.createElement('script');
-    s.id = 'leflux-embed';
-    s.src = 'https://leflux.ai/embed.js';
-    s.async = true;
-    document.body.appendChild(s);
-  }
+export function loadLeflux() {
+  if (document.getElementById('leflux-embed')) return;
+  const s = document.createElement('script');
+  s.id = 'leflux-embed';
+  s.src = 'https://leflux.ai/embed.js';
+  s.async = true;
+  document.body.appendChild(s);
 }
 ```
 
-## Svelte / SvelteKit
+## Svelte and SvelteKit
 
-`app.html`:
+In `src/app.html`, add the script before `</body>`:
 
 ```html
 <body data-sveltekit-preload-data="hover">
@@ -56,50 +55,44 @@ export class LefluxLoader {
 </body>
 ```
 
-## Solid / Qwik / Astro / Remix
+## Other frameworks
 
-Same pattern — drop the script tag in your root HTML template. None of these frameworks need anything special because the widget is a self-contained shadow-rooted island.
+Add the same line to the root HTML template of Astro, Remix, Solid, or Qwik. The widget mounts itself, so it needs no framework setup.
 
-## Mobile WebViews
+## Server-rendered sites
 
-If you embed your site inside an Android / iOS WebView (React Native WebView, Capacitor, Cordova) the widget works the same — it's just JavaScript in a browser-like context.
+Add the line to your shared layout template. Common examples:
 
-- Make sure the WebView allows WebSocket connections (Capacitor's `cors` config; React Native's `originWhitelist`).
-- The host shown by `window.location.host` is what you register in the allowed-host list. For `file://` based WebViews you may need to use the WebView's `applicationNameForUserAgent` + a hosted shim, since `file://` won't match a domain allow-list.
+| Platform | Template file                            |
+|----------|------------------------------------------|
+| Rails    | `app/views/layouts/application.html.erb` |
+| Django   | `templates/base.html`                    |
+| Laravel  | `resources/views/layouts/app.blade.php`  |
 
-## Server-rendered platforms (Rails, Django, Laravel)
+## Loading after login or consent
 
-Drop the snippet in your application layout template:
-
-| Platform | File |
-|----------|------|
-| Rails | `app/views/layouts/application.html.erb` |
-| Django | `templates/base.html` |
-| Laravel | `resources/views/layouts/app.blade.php` |
-| Phoenix | `lib/<app>_web/templates/layout/root.html.heex` |
-
-No environment variables, no template helpers needed — the snippet is the same string everywhere.
-
-## Programmatic loading (no script tag)
-
-If you want full JS-level control of when the widget mounts:
+If you want the widget to start only after a user action, add the script when that action happens. Listen for the `leflux:ready` event to know when it is up:
 
 ```js
+window.addEventListener('leflux:ready', () => {
+  console.log('LeFlux is ready');
+});
+
 function loadLeflux() {
-  return new Promise((resolve, reject) => {
-    if (document.getElementById('leflux-embed')) return resolve();
-    const s = document.createElement('script');
-    s.id = 'leflux-embed';
-    s.src = 'https://leflux.ai/embed.js';
-    s.async = true;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.body.appendChild(s);
-  });
+  if (document.getElementById('leflux-embed')) return;
+  const s = document.createElement('script');
+  s.id = 'leflux-embed';
+  s.src = 'https://leflux.ai/embed.js';
+  s.async = true;
+  document.body.appendChild(s);
 }
 
-// Call when ready — after login, after consent, whenever:
-loadLeflux().then(() => console.log('LeFlux ready'));
+// Call after login or consent, for example:
+loadLeflux();
 ```
 
-The widget exposes nothing on the global scope by default — everything lives inside its shadow root. See [Programmatic API](/docs/advanced/programmatic-api/) for the (small) imperative surface.
+After the widget connects, `window.LeFlux` is available. See [Programmatic API](/docs/advanced/programmatic-api/) for the methods.
+
+## Mobile apps with a web view
+
+A web view can show the chat only when it loads your site from a web address that is registered in your LeFlux dashboard. A page loaded from a local file has no domain that LeFlux can match, so the widget will not start there.
