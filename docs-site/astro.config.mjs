@@ -18,7 +18,7 @@ export default defineConfig({
       title: 'LeFlux',
       description: 'LeFlux docs: install AI chat on your website, connect public pages, configure the widget, and test answers, forms, and human support.',
       logo: {
-        src: './src/assets/logo-clean.png',
+        src: './src/assets/logo-header.png',
         replacesTitle: false,
       },
       favicon: '/favicon.png',
