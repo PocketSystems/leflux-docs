@@ -21,9 +21,19 @@ Details the visitor gives (name, email, phone) are kept in their browser for 30 
 
 ## Sending the form
 
-A form that carries the visitor's personal details is sent only after the visitor says yes on the review card. The card shows what will be sent. If the visitor says no, the form is not sent. See [Watching and stopping the agent](/docs/features/watch-and-control/).
+A form that carries the visitor's personal details waits for a yes on the review card, unless the visitor has just asked for exactly that step. The card shows what will be sent. If the visitor says no, the form is not sent. See [Watching and stopping the agent](/docs/features/watch-and-control/).
 
-Payment steps always wait for a yes in the same way.
+Payment steps wait for a yes in the same way.
+
+After sending, the agent reads what your page says. It tells the visitor the form was sent only when the page confirms it, for example with a thank-you message or a new page. If the page says nothing, the agent says so, and does not press the button again.
+
+## Sending the same form again
+
+The agent never sends the same details twice, also after the page has been reloaded. If the visitor asks for it again, the agent says it was already sent. A second, different question through the same form is sent as usual.
+
+## Forms with several steps
+
+The agent fills in one step, presses its button, looks at the next step, and goes on. It tells the visitor the form was sent only after the last step.
 
 ## What the agent cannot do
 

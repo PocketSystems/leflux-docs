@@ -8,7 +8,7 @@ description: What the widget can and cannot do on your page, what it sends to th
 - It performs a fixed set of steps: click, type, select, scroll, move to another page, press a key, and similar. Each step is listed in [Action types](/docs/api/actions/). It does not run code that the agent writes, and it refuses any step it does not know.
 - It reads the text and the controls a visitor can see on the page, so the agent knows what is there.
 - It runs in its own shadow root, so your site's CSS does not change how it looks, and its styles do not change your page.
-- Anything that sends a message, places an order, pays, deletes something, or changes an account waits for the visitor to say yes first. The visitor can say no, or stop the task at any time. See [Watching and stopping the agent](/docs/features/watch-and-control/).
+- Anything that sends a message, places an order, pays, deletes something, or changes an account waits for the visitor to say yes first, unless the visitor has just asked for exactly that step. The visitor can say no, or stop the task at any time. See [Watching and stopping the agent](/docs/features/watch-and-control/).
 
 ## Who can use the widget
 
@@ -23,7 +23,8 @@ description: What the widget can and cannot do on your page, what it sends to th
 
 ## Visitor privacy
 
-- **Anonymous by default.** LeFlux does not ask for a name, email or phone number. It only has these when the visitor types them, fills in a form, or fills in the pre-chat form if the owner has turned it on.
+- **Anonymous by default.** LeFlux has a visitor's name, email or phone number only when the visitor types them, fills in a form, or fills in the pre-chat form if the owner has turned it on, or when your site already says who is signed in.
+- **Signed-in visitors.** If your site publishes who is signed in, for example with [`LeFlux.identify()`](/docs/advanced/programmatic-api/), a tag manager's data layer, or a user meta tag, the widget reads the name, email and phone from there, so the visitor is not asked again. It does not guess a name from the text on your page.
 - **A browser id.** The widget keeps a random id in the browser's local storage so it can recognise the same browser on a return visit. It is not a name or email address.
 - **Remembered details.** Details the visitor gave (name, email, phone) are kept in the browser for 30 days, so they are not asked again. Clearing the site's data in the browser removes them.
 - **Conversation in the browser.** The chat history is kept in the browser for up to 24 hours. Clearing the site's data removes it.

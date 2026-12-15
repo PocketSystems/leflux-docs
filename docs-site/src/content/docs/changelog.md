@@ -31,10 +31,13 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Voice input**: Visitors can press the microphone and speak instead of typing.
 - **Much faster tasks**: Several steps now run in one go, so adding three products to a bag takes a few seconds.
 - **Honest results**: The agent reads what your page says after each step, in any language, so a sold out item or a placed order is reported as it happened.
+- **Second questions get sent**: A visitor can send another question through the same form. The same details are never sent twice, and the agent says so.
+- **Forms with several steps**: The agent carries on from one step to the next, and calls the form sent only at the end.
 
 ### Dashboard
 
 - **Voice switch**: Voice input is on by default. Turn it off under Settings, Voice input.
+- **Form and cart webhooks**: `form.submitted` and `cart.item_added` now also arrive when the agent fills in and sends in one go, with your form's own field names. See [Webhooks](/docs/integrations/webhooks/).
 
 ### Docs
 

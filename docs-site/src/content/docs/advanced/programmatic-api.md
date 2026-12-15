@@ -46,7 +46,7 @@ document.querySelector('#help-button').addEventListener('click', () => {
 | `LeFlux.ask(text)` | The same as `send()`. |
 | `LeFlux.clearConversation()` | Clears the saved conversation in this browser and starts a new one. Useful for a "Reset chat" button, or after the visitor logs out. |
 
-Example: a "Ask about pricing" link on your page.
+Example: an "Ask about pricing" link on your page.
 
 ```js
 document.querySelector('#pricing-question').addEventListener('click', () => {
@@ -66,7 +66,7 @@ document.querySelector('#pricing-question').addEventListener('click', () => {
 window.LeFlux.identify({ name: 'Sara Khan', email: 'sara@example.com' });
 ```
 
-Details saved in the browser are kept for 30 days. Use `identify()` on pages where your site already knows who is logged in. The details are used only to skip questions the agent would otherwise ask.
+Details saved in the browser are kept for 30 days. Use `identify()` on pages where your site already knows who is logged in. The agent then does not ask for them, and they are part of the conversation your team and your [webhooks](/docs/integrations/webhooks/) receive.
 
 ### Page and layout
 
