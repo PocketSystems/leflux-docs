@@ -47,6 +47,22 @@ Visitors can press the microphone in the chat box and speak instead of typing. I
 
 Site owners can turn it off in the dashboard: go to **Settings**, then **Voice input**. Visitors cannot change this setting.
 
-The microphone appears only on secure (HTTPS) pages, in browsers that support speech recognition. The visitor has to press it first. After a spoken question it keeps listening for "stop" until the agent is done, and the chat box shows that it is listening.
+The microphone appears only on secure (HTTPS) pages, in browsers that support speech recognition. The visitor has to press it first, and the browser asks them to allow the microphone for your site. After a spoken question it keeps listening for "stop" until the agent is done, and the chat box shows that it is listening.
+
+### If the microphone does not appear
+
+Some sites switch the microphone off for their own pages with a security header. The browser then never asks the visitor, so the chat does not show the microphone. Look for this header on your site:
+
+```
+Permissions-Policy: microphone=()
+```
+
+Change it so that your own site may ask:
+
+```
+Permissions-Policy: microphone=(self)
+```
+
+Visitors still decide for themselves, and pages from other sites inside yours still cannot use the microphone.
 
 See [Visitor privacy](/docs/advanced/security/#visitor-privacy) for where the audio goes.

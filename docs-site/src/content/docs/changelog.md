@@ -13,6 +13,8 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Stop any time**: Press Stop or Esc, say "stop", or simply click on the page, and the agent lets go at once. Write "continue" and it does only what is left.
 - **Asks before it counts**: Orders, payments, deletions and personal details wait for a clear yes on a review card that shows what is about to be sent, unless the visitor just asked for exactly that step.
 - **Voice input**: Visitors can press the microphone and speak instead of typing.
+- **Whole sentences by voice**: The words show up in full while the visitor speaks, and a slow connection no longer cuts the end off.
+- **Subdomains on every country domain**: Sites on addresses like `.com.pk` and `.co.uk` now work on all of their own subdomains.
 - **Much faster tasks**: Several steps now run in one go, so adding three products to a bag takes a few seconds.
 - **Honest results**: The agent reads what your page says after each step, in any language, so a sold out item or a placed order is reported as it happened.
 - **Second questions get sent**: A visitor can send another question through the same form. The same details are never sent twice, and the agent says so.
@@ -27,6 +29,7 @@ Reverse chronological. Dates are the date the change landed in production.
 
 ### Docs
 
+- **No microphone in your chat?** [How to let your site ask for it](/docs/features/watch-and-control/#if-the-microphone-does-not-appear).
 - **New guide**: [Watching and stopping the agent](/docs/features/watch-and-control/) explains the pill, the review card and voice input.
 
 ## 2026-10-22
