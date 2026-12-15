@@ -21,6 +21,25 @@ Reverse chronological. Dates are the date the change landed in production.
 
 
 
+## 2026-12-15
+
+### Widget
+
+- **See every step**: When the agent works on your page, a cursor shows where it is and a small pill names the current step.
+- **Stop any time**: Press Stop or Esc, say "stop", or simply click on the page, and the agent lets go at once. Write "continue" and it does only what is left.
+- **Asks before it counts**: Orders, payments, deletions and personal details wait for a clear yes on a review card that shows what is about to be sent, unless the visitor just asked for exactly that step.
+- **Voice input**: Visitors can press the microphone and speak instead of typing.
+- **Much faster tasks**: Several steps now run in one go, so adding three products to a bag takes a few seconds.
+- **Honest results**: The agent reads what your page says after each step, in any language, so a sold out item or a placed order is reported as it happened.
+
+### Dashboard
+
+- **Voice switch**: Voice input is on by default. Turn it off under Settings, Voice input.
+
+### Docs
+
+- **New guide**: [Watching and stopping the agent](/docs/features/watch-and-control/) explains the pill, the review card and voice input.
+
 ## 2026-10-22
 
 ### Widget
@@ -31,6 +50,14 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Always-working section buttons**: Buttons that point to sections on your page are more reliable and always lead to a valid destination.
 - **Enhanced section navigation**: The widget is better at finding relevant page sections, even when headings are phrased differently or include special characters.
 - **Improved button reliability**: Buttons no longer silently fail or send you to the top of the page when they can't find their target.
+
+### Dashboard
+
+- **Integrations tab**: Add webhook addresses, choose the events you want and send a test from your dashboard.
+
+### Server
+
+- **Webhooks**: On Pro and Enterprise, send leads, conversations and handoffs to your own tools the moment they happen, with signed requests and automatic retries. See [Webhooks](/docs/integrations/webhooks/).
 
 ## 2026-10-21
 
