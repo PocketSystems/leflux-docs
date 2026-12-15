@@ -43,6 +43,6 @@ Searching, opening pages, filling in fields and adding to a cart do not need a r
 
 Visitors can press the microphone in the chat box and speak instead of typing. It is on by default. To turn it off, go to **Settings** and switch off **Voice input**.
 
-The microphone appears only on secure (HTTPS) pages, in browsers that support speech recognition. It listens only after the visitor presses it.
+The microphone appears only on secure (HTTPS) pages, in browsers that support speech recognition. The visitor has to press it first. After a spoken question it keeps listening for "stop" until the agent is done, and the chat box shows that it is listening.
 
 See [Visitor privacy](/docs/advanced/security/#visitor-privacy) for where the audio goes.
