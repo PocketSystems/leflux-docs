@@ -17,6 +17,7 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Honest results**: The agent reads what your page says after each step, in any language, so a sold out item or a placed order is reported as it happened.
 - **Second questions get sent**: A visitor can send another question through the same form. The same details are never sent twice, and the agent says so.
 - **Forms with several steps**: The agent carries on from one step to the next, and calls the form sent only at the end.
+- **No question twice**: What a visitor already wrote goes straight into the form. "A fitting for Friday at the Gulberg branch" fills in the day and the branch, each in its own field.
 - **Right button, every time**: When your page changes while the agent is working, it still presses the button it meant to, so "one vase and two bowls" ends with three items in the bag.
 
 ### Dashboard
