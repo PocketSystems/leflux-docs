@@ -44,6 +44,8 @@ Same one line, whatever you built with.
 ![Framer](https://img.shields.io/badge/Framer-0055FF?style=flat-square&logo=framer&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-149ECA?style=flat-square&logo=react&logoColor=white)
+![Squarespace](https://img.shields.io/badge/Squarespace-000000?style=flat-square&logo=squarespace&logoColor=white)
+![Wix](https://img.shields.io/badge/Wix-000000?style=flat-square&logo=wix&logoColor=white)
 ![HTML5](https://img.shields.io/badge/Plain%20HTML-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![Astro](https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)
 ![Vue](https://img.shields.io/badge/Vue%20%2F%20Nuxt-42B883?style=flat-square&logo=vuedotjs&logoColor=white)
