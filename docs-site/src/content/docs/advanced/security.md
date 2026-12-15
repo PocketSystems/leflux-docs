@@ -31,6 +31,7 @@ Conversations + crawled content are stored server-side under your own tenant, is
 - Anonymous by default: no PII collected unless the visitor provides it during a form-fill.
 - `leflux:visitorId` cookie is a random UUID for analytics aggregation, not tied to identity. Can be disabled via `data-no-visitor-id`.
 - User-data-store (name, email, phone from form-fills) lives in localStorage only, 30-day TTL, never sent to anyone except the LLM call that's currently filling a form. Disable via `data-no-user-memory`.
+- Voice input uses the speech service built into the visitor's browser. Chrome sends the audio to Google, Safari to Apple and Edge to Microsoft. LeFlux never receives the audio, only the text the visitor sends. Mention this in your privacy policy, or turn voice off in Settings → Voice input.
 - Conversation messages persist on our servers by default (for dashboard analytics). Toggle off in Settings → Privacy → Message log.
 
 ## Prompt injection

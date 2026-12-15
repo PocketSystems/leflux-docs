@@ -164,6 +164,7 @@ export default defineConfig({
             { label: 'Site crawler & knowledge', link: '/features/crawler/' },
             { label: 'Action execution',        link: '/features/actions/' },
             { label: 'Form auto-fill',          link: '/features/form-fill/' },
+            { label: 'Watching and stopping',   link: '/features/watch-and-control/' },
             { label: 'Multi-language',          link: '/features/multi-language/' },
             { label: 'SPA navigation',          link: '/features/spa-navigation/' },
             { label: 'Session persistence',     link: '/features/sessions/' },
