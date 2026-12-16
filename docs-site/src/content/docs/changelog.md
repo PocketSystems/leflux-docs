@@ -5,6 +5,12 @@ description: What's new in LeFlux.
 
 Reverse chronological. Dates are the date the change landed in production.
 
+## 2026-12-16
+
+### Widget
+
+- **Works on older websites**: The widget now also shows on pages that use an older text encoding, or that do not say which one they use. Before, it did not show there at all.
+
 ## 2026-12-15
 
 ### Widget
