@@ -10,6 +10,8 @@ Reverse chronological. Dates are the date the change landed in production.
 ### Widget
 
 - **Works on older websites**: The widget now also shows on pages that use an older text encoding, or that do not say which one they use. Before, it did not show there at all.
+- **Carries on after the page changes**: Ask on the home page to have an inquiry sent, and the agent opens your contact page, types in what the visitor already told it, and asks only for the rest. Before, it could stop once the new page opened.
+- **Cleaner answers**: A question is asked once, and the names of your pages always show as links.
 
 ## 2026-12-15
 
