@@ -17,6 +17,9 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Checks that each answer fits its question**: Asked for an address, a visitor who replies "yes, please send it" is asked for the address again, instead of that sentence going onto the order. The same goes for a name given as the address, or an address given as the email. This works in every language the widget speaks.
 - **The order check always shows**: The confirmation before an order is placed now always appears. Before, it could be skipped when the agent took the order button for an ordinary form.
 - **Finishes Roman Urdu requests too**: "Bag mein daal do aur order bhi kar do" now goes on to the order after adding the item.
+- **Your message stays your message**: The visitor's name or email is never sent as their message or project details, and an email the agent asks for is always read as an email.
+- **"Send it" skips an optional question**: Asked for an optional budget or company, a visitor who replies "yes, send it" gets that field left blank and the inquiry carries on. For a topic the form needs, the agent asks once more.
+- **Clearer questions**: When the agent needs a detail, it names the field ("Email", "Message") instead of the example text inside the box.
 
 ## 2026-12-16
 
