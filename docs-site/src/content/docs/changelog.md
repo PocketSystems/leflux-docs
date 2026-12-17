@@ -12,6 +12,8 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Finishes the job on its own**: Ask the agent to send an inquiry, book or place an order, and it opens the right page and carries on by itself, with no button to tap. A question such as "where are your prices?" still gets a button to the page.
 - **Does every part of a request**: "Add a tea bowl to my bag and then place the order" now goes on to the checkout after the bowl. Before, it could stop after the first part.
 - **Never makes up a visitor's details**: The agent types only a name, email, phone or address the visitor gave, and asks for anything missing. It also always asks before placing an order, even when the visitor said "place the order" on another page.
+- **No more lost answers**: An answer sent while the widget was reconnecting, or while the visitor was moving to another page, now shows as soon as the widget is back. Before, the visitor could be left looking at "Thinking" with no reply.
+- **Shows for everyone on a busy network**: When many new visitors arrive at once from one office or mobile network, the widget waits a moment and loads. Before, some of them got no widget on that page.
 
 ## 2026-12-16
 
