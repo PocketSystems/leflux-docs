@@ -14,6 +14,9 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Never makes up a visitor's details**: The agent types only a name, email, phone or address the visitor gave, and asks for anything missing. It also always asks before placing an order, even when the visitor said "place the order" on another page.
 - **No more lost answers**: An answer sent while the widget was reconnecting, or while the visitor was moving to another page, now shows as soon as the widget is back. Before, the visitor could be left looking at "Thinking" with no reply.
 - **Shows for everyone on a busy network**: When many new visitors arrive at once from one office or mobile network, the widget waits a moment and loads. Before, some of them got no widget on that page.
+- **Checks that each answer fits its question**: Asked for an address, a visitor who replies "yes, please send it" is asked for the address again, instead of that sentence going onto the order. The same goes for a name given as the address, or an address given as the email. This works in every language the widget speaks.
+- **The order check always shows**: The confirmation before an order is placed now always appears. Before, it could be skipped when the agent took the order button for an ordinary form.
+- **Finishes Roman Urdu requests too**: "Bag mein daal do aur order bhi kar do" now goes on to the order after adding the item.
 
 ## 2026-12-16
 
