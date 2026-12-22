@@ -26,7 +26,15 @@ export default defineConfig({
       // The docs themselves are open-source (PocketSystems/leflux-docs is a
       // public repo). The product stays closed-source, but the docs content
       // welcomes edits, so the repo link + per-page "Edit page" button stay.
+      // The rest are LeFlux's own profiles, shown in the header (phones get them
+      // in the menu) and again in Footer.astro. Keep them in step with
+      // dashboard/src/lib/social.js in the app repo.
       social: {
+        linkedin: 'https://www.linkedin.com/company/lefluxai/',
+        'x.com': 'https://x.com/lefluxai',
+        youtube: 'https://www.youtube.com/@lefluxai',
+        instagram: 'https://www.instagram.com/leflux.ai/',
+        facebook: 'https://www.facebook.com/profile.php?id=61597547954720',
         github: 'https://github.com/PocketSystems/leflux-docs',
       },
       editLink: {

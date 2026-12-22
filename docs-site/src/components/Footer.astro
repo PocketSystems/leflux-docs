@@ -6,8 +6,13 @@
 import EditLink from 'virtual:starlight/components/EditLink';
 import LastUpdated from 'virtual:starlight/components/LastUpdated';
 import Pagination from 'virtual:starlight/components/Pagination';
+import config from 'virtual:starlight/user-config';
+import { Icon } from '@astrojs/starlight/components';
 
 const year = new Date().getFullYear();
+// The LeFlux profiles. GitHub is the docs repo, and "Edit page" above already
+// goes there.
+const profiles = Object.entries(config.social ?? {}).filter(([platform]) => platform !== 'github');
 ---
 
 <footer class="sl-flex">
@@ -16,6 +21,15 @@ const year = new Date().getFullYear();
     <LastUpdated {...Astro.props} />
   </div>
   <Pagination {...Astro.props} />
+  <ul class="lfx-social" aria-label="LeFlux on social media">
+    {profiles.map(([platform, { label, url }]) => (
+      <li>
+        <a href={url} target="_blank" rel="me noopener noreferrer" aria-label={`LeFlux on ${label}`} title={label}>
+          <Icon name={platform} size="1.125rem" />
+        </a>
+      </li>
+    ))}
+  </ul>
   <div class="lfx-credit">
     © {year} LeFlux
   </div>
@@ -37,8 +51,35 @@ const year = new Date().getFullYear();
   .meta > :global(p:only-child) {
     margin-inline-start: auto;
   }
+  .lfx-social {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lfx-social li {
+    margin: 0;
+  }
+  .lfx-social a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .lfx-social a:hover {
+    color: var(--sl-color-white);
+    border-color: var(--sl-color-gray-4);
+    background: var(--sl-color-gray-6);
+  }
   .lfx-credit {
-    margin: 1rem auto 0.5rem;
+    margin: 0 auto 0.5rem;
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
     text-align: center;
