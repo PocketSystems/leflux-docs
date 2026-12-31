@@ -5,6 +5,19 @@ description: What's new in LeFlux.
 
 Reverse chronological. Dates are the date the change landed in production.
 
+## 2027-01-01
+
+### Widget
+
+- **Stays in place on iPhone**: The chat no longer slides off the screen when the keyboard opens, and every field of the form before the chat stays in sight while it is filled in.
+- **Steps aside on phones**: When the agent opens a page, the chat folds into a small bar so the visitor sees the page change. The bar shows the step, then the answer, and a tap brings the chat back.
+- **Microphone only where it works**: Browsers that cannot turn speech into text no longer show the microphone, and nobody is sent to their browser settings.
+
+### Website
+
+- **Try now is faster**: A site opens in about half the time, and each step shows as it happens.
+- **Smoother on phones**: The page no longer jumps while you scroll or zooms when you tap a field.
+
 ## 2026-12-17
 
 ### Widget
