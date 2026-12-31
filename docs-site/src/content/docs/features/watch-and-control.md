@@ -9,7 +9,7 @@ When the agent acts on your page, the visitor can follow every step, stop it at 
 
 - A cursor moves to the element the agent is about to use, with a highlight around it.
 - A small status pill names the current step and has a **Stop** button.
-- On a phone, the chat steps aside to show the page and comes back with the answer. The visitor can tap a button to see the page underneath at any time.
+- On a phone, the chat folds into a small bar when the agent opens a page or works on it, so the visitor sees it happen. The bar shows the current step, then the answer. Tapping it brings the chat back. The visitor can also tap a button to see the page underneath at any time.
 
 The pill speaks the visitor's language. If the visitor prefers reduced motion, the cursor moves without gliding, and the animations are turned off.
 
@@ -47,7 +47,7 @@ Visitors can press the microphone in the chat box and speak instead of typing. I
 
 Site owners can turn it off in the dashboard: go to **Settings**, then **Voice input**. Visitors cannot change this setting.
 
-The microphone appears only on secure (HTTPS) pages, in browsers that support speech recognition. The visitor has to press it first, and the browser asks them to allow the microphone for your site. After a spoken question it keeps listening for "stop" until the agent is done, and the chat box shows that it is listening.
+The microphone appears only where it can work: on secure (HTTPS) pages, in browsers that can turn speech into text. On an iPhone that means Safari. Chrome and other browsers there, and the browsers inside apps such as Instagram, cannot do it, so the chat does not show the microphone. The visitor has to press it first, and the browser asks them to allow the microphone for your site. After a spoken question it keeps listening for "stop" until the agent is done, and the chat box shows that it is listening.
 
 ### If the microphone does not appear
 
