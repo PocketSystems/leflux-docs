@@ -10,7 +10,9 @@ Reverse chronological. Dates are the date the change landed in production.
 ### Widget
 
 - **Stays in place on iPhone**: The chat no longer slides off the screen when the keyboard opens, and every field of the form before the chat stays in sight while it is filled in.
-- **Steps aside on phones**: When the agent opens a page, the chat folds into a small bar so the visitor sees the page change. The bar shows the step, then the answer, and a tap brings the chat back.
+- **Goes when told to**: "Take me to pricing" now opens the page at once, in any language. A question such as "where are your prices?" still gets a button to the page.
+- **Steps aside on phones**: When a page opens, the chat shrinks into a small bar in your site's colour, so the visitor sees the page change. The bar says what is opening, then "You're here now" with the name of the place. It works the same for a move by the agent, a tapped button and a link on a card, and a tap brings the chat back.
+- **Keeps the visitor's language**: Short Roman Urdu orders such as "pricing pe le jao" are answered in Roman Urdu, and the chat's own lines stay in the visitor's language when the page changes.
 - **Microphone only where it works**: Browsers that cannot turn speech into text no longer show the microphone, and nobody is sent to their browser settings.
 
 ### Website

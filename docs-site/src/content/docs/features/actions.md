@@ -23,6 +23,14 @@ On other stores, the agent presses the product's own add-to-cart button. It neve
 
 ## Moving between pages
 
+What the visitor says decides how the agent moves:
+
+- **Told to go:** "take me to pricing" or "open the contact page" opens it at once.
+- **Asked a question:** "where are your prices?" gets the answer and a button to the page. The page moves only when the visitor taps it.
+- **Given a job:** "send them a message that I need 20 plates" opens the right page and carries on with the job there.
+
+This works in any language the visitor writes in. A page on another website always waits for a tap.
+
 If your site is a single-page app that the widget recognises, the agent moves within the app, without a full reload. Otherwise the page loads normally. See [Single-page navigation](/docs/features/spa-navigation/).
 
 ## Steps that need a yes
