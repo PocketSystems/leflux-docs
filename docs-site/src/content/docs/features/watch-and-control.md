@@ -9,7 +9,7 @@ When the agent acts on your page, the visitor can follow every step, stop it at 
 
 - A cursor moves to the element the agent is about to use, with a highlight around it.
 - A small status pill names the current step and has a **Stop** button.
-- On a phone, the chat folds into a small bar when the agent opens a page or works on it, so the visitor sees it happen. The bar shows the current step, then the answer. Tapping it brings the chat back. The visitor can also tap a button to see the page underneath at any time.
+- On a phone, the chat shrinks into a small bar when a page opens or the agent works on it, so the visitor sees it happen. This is the same whether the agent moves by itself or the visitor taps a button or a link in the chat. The bar says what is opening, then "You're here now" with the name of the place. For other work it shows the current step, then the answer. Tapping it brings the chat back. The visitor can also tap a button to see the page underneath at any time.
 
 The pill speaks the visitor's language. If the visitor prefers reduced motion, the cursor moves without gliding, and the animations are turned off.
 
