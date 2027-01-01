@@ -24,7 +24,7 @@ Look for red errors. Common ones:
 
 - **A request to leflux.ai is blocked.** A firewall, proxy, or privacy extension is stopping the request. Allow `leflux.ai`.
 - **A Content Security Policy error.** Your site's CSP blocks the script or the connection. See [Security model](/docs/advanced/security/#csp-compatibility).
-- **Other errors that mention the widget.** Email support at ishaquehassan@digitalhire.com with the full message.
+- **Other errors that mention the widget.** Email support at support@leflux.ai with the full message.
 
 ## 3. The launcher is there but hidden
 
@@ -58,7 +58,7 @@ If the launcher shows on desktop but not on a phone, try a different corner in *
 
 ## 8. Still broken
 
-Email ishaquehassan@digitalhire.com with:
+Email support@leflux.ai with:
 
 - Your domain
 - Your browser and its version

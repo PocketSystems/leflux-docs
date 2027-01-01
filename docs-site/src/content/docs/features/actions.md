@@ -31,6 +31,8 @@ What the visitor says decides how the agent moves:
 
 This works in any language the visitor writes in. A page on another website always waits for a tap.
 
+If your site has no such place, the agent says so and stays where it is. When something close exists, it offers a button to it. Clear headings, page titles and link texts help the agent find the right place.
+
 If your site is a single-page app that the widget recognises, the agent moves within the app, without a full reload. Otherwise the page loads normally. See [Single-page navigation](/docs/features/spa-navigation/).
 
 ## Steps that need a yes

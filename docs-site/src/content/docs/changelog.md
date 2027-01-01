@@ -5,6 +5,16 @@ description: What's new in LeFlux.
 
 Reverse chronological. Dates are the date the change landed in production.
 
+## 2027-01-02
+
+### Widget
+
+- **Folds into its button on phones**: When a page opens, the chat goes back into its button, and a bubble beside it, in the style of your welcome message, says what is opening and then "You're here now". It replaces the small bar.
+- **Says so when a place isn't there**: Told to open a page your site doesn't have, the agent says it couldn't find it and offers the closest one as a button. Before, it could open something else.
+- **Answers questions about refunds**: "What is your refund policy?" gets an answer, and "open the refund policy page" opens it. A visitor who wants their money back, or asks for a person, still reaches your team at once.
+- **Tells the visitor when your team is away**: The chat says that the request is saved and where the answer will come, in the visitor's language.
+- **Finds your contact details**: An email or phone number in the footer of a long page is now found and given to visitors who ask.
+
 ## 2027-01-01
 
 ### Widget
