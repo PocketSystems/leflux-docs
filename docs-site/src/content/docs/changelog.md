@@ -19,6 +19,8 @@ Reverse chronological. Dates are the date the change landed in production.
 
 - **Forgets what you took down**: After a re-scan, the agent no longer knows words, prices, links or pages that are gone from your site. Before, some of them could stay, such as an old link in the footer.
 - **Keeps your corrections**: What you corrected on a page in Knowledge, and the pages you hid from the agent, now stay as you left them when the site is scanned.
+- **Large sites stay fresh**: On a site with more pages than the plan allows, scans now take turns, so every page is read again. Pages your sitemap marks as changed come first. Before, the same pages were read each time.
+- **Keeps what it knows when your site is down**: If a page answers with a server error during a scan, the agent keeps what it knew of it.
 
 ## 2027-01-01
 

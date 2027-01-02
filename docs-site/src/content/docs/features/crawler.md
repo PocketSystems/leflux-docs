@@ -47,6 +47,12 @@ What you take off your site, the agent forgets. When a re-scan reads a page, wor
 
 Your own changes stay. A correction you made on a page, and a page you hid, are kept when the site is scanned.
 
+### Sites with more pages than the plan
+
+A scan reads as many pages as your plan allows. If the agent knows more pages of your site than that, scans take turns. Each one reads the home page, then pages your sitemap marks as changed since the last reading, then pages linked from the home page, then the pages that were read longest ago. Press **Re-scan site** again to go on with the next ones.
+
+To have a changed page read first, keep the `<lastmod>` dates in your sitemap correct.
+
 ## Checking what the agent read
 
 Open the site's **Knowledge** tab. It lists every page the agent has read. If an answer is wrong or missing, check that the source page is listed and that its text is correct. Fix the page, then re-scan.
