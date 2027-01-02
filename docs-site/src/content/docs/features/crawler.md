@@ -43,6 +43,10 @@ The crawler reads `robots.txt` only to find your sitemap. It does not follow `Di
 
 A re-scan reads the pages again. Pages whose content has not changed are skipped, so a re-scan is quick when little has changed.
 
+What you take off your site, the agent forgets. When a re-scan reads a page, words, prices, and links that are gone from it are gone from the agent's answers too. A page that answers "not found" is hidden from the agent. If the page returns and your site links to it, the agent uses it again.
+
+Your own changes stay. A correction you made on a page, and a page you hid, are kept when the site is scanned.
+
 ## Checking what the agent read
 
 Open the site's **Knowledge** tab. It lists every page the agent has read. If an answer is wrong or missing, check that the source page is listed and that its text is correct. Fix the page, then re-scan.

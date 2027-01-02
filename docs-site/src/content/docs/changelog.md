@@ -15,6 +15,11 @@ Reverse chronological. Dates are the date the change landed in production.
 - **Tells the visitor when your team is away**: The chat says that the request is saved and where the answer will come, in the visitor's language.
 - **Finds your contact details**: An email or phone number in the footer of a long page is now found and given to visitors who ask.
 
+### Scans
+
+- **Forgets what you took down**: After a re-scan, the agent no longer knows words, prices, links or pages that are gone from your site. Before, some of them could stay, such as an old link in the footer.
+- **Keeps your corrections**: What you corrected on a page in Knowledge, and the pages you hid from the agent, now stay as you left them when the site is scanned.
+
 ## 2027-01-01
 
 ### Widget
