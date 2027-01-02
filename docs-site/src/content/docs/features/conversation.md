@@ -25,6 +25,12 @@ The agent will not keep trying forever. If it stops making progress, it says so,
 
 The chat shows a short summary when a task ends. If the agent did some of the work, the summary says so.
 
+## When the visitor wants a person
+
+A question about refunds, returns or support is answered from your site like any other. A visitor who asks for a person, or wants their own money back, is passed to your team at once. If nobody is available, the chat says so, saves the request and tells the visitor where the answer will come. The visitor can keep chatting with the agent in the meantime.
+
+Asked whether it is a person, the agent says that it is an AI assistant.
+
 ## Memory within a visit
 
 The agent keeps the conversation in mind while the visitor stays in the same browser. The conversation is kept in the browser for up to 24 hours. See [Session persistence](/docs/features/sessions/).

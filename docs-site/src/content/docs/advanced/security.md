@@ -48,4 +48,4 @@ The widget adds its styles while it runs. If your policy does not allow inline s
 
 ## Reporting a security issue
 
-Email ishaquehassan@digitalhire.com with the subject `[SECURITY]`. Please report privately rather than in a public channel.
+Email support@leflux.ai with the subject `[SECURITY]`. Please report privately rather than in a public channel.
